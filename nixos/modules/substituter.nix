@@ -1,15 +1,8 @@
 { self, config, lib, pkgs, ... }:
 let
-  inherit (config.lib.dotfiles.secrets) secretsDir;
-
   inherit (self.collective.peers) networks;
 
   cfg = config.substituter;
-
-  workstation-nix-sign-key-priv = {
-    file = "${secretsDir}/hosts/workstation/cache-priv-key.pem.age";
-    group = "nixbld";
-  };
 in
 {
   options.substituter = {
@@ -23,9 +16,13 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # Generate a new binary cache key on first boot
+    # Mint a per-host binary cache signing key on first boot. This replaces
+    # the former shared workstation key, which was lost when that host was
+    # decommissioned (its agenix secret is unrecoverable). Ordered before
+    # nix-daemon so the key exists before the daemon signs any built path.
     systemd.services.generate-nix-cache-key = {
       wantedBy = [ "multi-user.target" ];
+      before = [ "nix-daemon.service" ];
       serviceConfig.Type = "oneshot";
       path = [ pkgs.nix ];
       script = ''
@@ -34,15 +31,13 @@ in
       '';
     };
 
-    age.secrets = { inherit workstation-nix-sign-key-priv; };
-
     nix.settings = {
-      # Sign locally-built paths automatically
-      secret-key-files = [ config.age.secrets.workstation-nix-sign-key-priv.path ];
+      # Sign locally-built paths with this host's own key (generated above).
+      secret-key-files = [ "/etc/nix/cache-priv-key.pem" ];
 
-      # Trust my own key
+      # Trust this host's own key.
       trusted-public-keys = [
-        "workstation.elephant-vibes.ts.net:10NdZltvaHQ+R4zJ+Vze7V2sHyy8fo6mq0me2mTrqho="
+        "proxmox-builder.elephant-vibes.ts.net-1:ZyjkegfsdXi+5C6rP3X3Pp1oUr6HmFVsKZT/rn+Im7I="
       ];
     };
   };
