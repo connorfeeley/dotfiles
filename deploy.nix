@@ -13,20 +13,26 @@ let
     fastConnection = true;
     autoRollback = true;
     magicRollback = true;
-    profiles.system = {
-      user = "root";
-      path = deploy.lib.${arch}.activate.nixos
-        self.nixosConfigurations.${hostname};
-    };
-    profiles.cfeeley = {
-      user = "cfeeley";
-      path = deploy.lib.${arch}.activate.home-manager
-        self.homeConfigurations."cfeeley@${hostname}";
-    };
+    profiles = {
+      system = {
+        user = "root";
+        path = deploy.lib.${arch}.activate.nixos
+          self.nixosConfigurations.${hostname};
+      };
+    } // (if self.homeConfigurations ? "cfeeley@${hostname}" then {
+      cfeeley = {
+        user = "cfeeley";
+        path = deploy.lib.${arch}.activate.home-manager
+          self.homeConfigurations."cfeeley@${hostname}";
+      };
+    } else { });
   };
-in
-{
-  nodes = {
+
+  # A node is deployable only once its nixosConfiguration exists; the home
+  # profile above is likewise conditional on its homeConfiguration existing.
+  # Both predicates are name-only, so a dropped host's config body is never
+  # forced and the node set self-heals if the config returns.
+  allNodes = {
     workstation = mkDeploy "workstation" "x86_64-linux";
     workstation-wsl = mkDeploy "workstation-wsl" "x86_64-linux";
     rosy = mkDeploy "rosy" "aarch64-linux";
@@ -40,4 +46,7 @@ in
     # uncommenting. The user/host metadata still lives in home/default.nix
     # and ops/metadata/hosts.toml.
   };
+in
+{
+  nodes = builtins.intersectAttrs self.nixosConfigurations allNodes;
 }
