@@ -29,7 +29,7 @@ in
               inherit self' self inputs' inputs;
               pkgs = self.pkgsets.pkgs' "aarch64-darwin";
 
-              # flake-lib = import ../lib {
+              # flake-lib = import ../../lib {
               #   inherit collective;
               #   lib = pkgs.lib;
               # };
@@ -78,7 +78,7 @@ in
           {
             nixpkgs.config.allowUnfree = true;
             imports = [
-              ../lib/system
+              ../../lib/system
 
               collective.profiles.global.core
               collective.profiles.global.secrets
@@ -97,14 +97,5 @@ in
           }
         ));
     };
-    perSystem = { system, collective, ... }:
-      {
-        _module.args = {
-          flake-lib = import ../lib {
-            inherit collective;
-            lib = (self.pkgsets.pkgs' system).lib;
-          };
-        };
-      };
   };
 }

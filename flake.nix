@@ -3,41 +3,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 {
-  outputs = inputs@{ flake-parts, ... }:
-    (flake-parts.lib.mkFlake { inherit inputs; } ({ config, flake-parts-lib, getSystem, inputs, lib, options, ... }: {
-      debug = true;
-      systems = inputs.nixpkgs.lib.systems.flakeExposed;
-      imports = [
-        inputs.flake-parts.flakeModules.easyOverlay
-
-        # Import this repo's modules.
-        ./flake-modules
-        inputs.devshell.flakeModule
-      ];
-
-      perSystem = { config, lib, pkgs, inputs', system, ... }:
-        let
-          importers = import ./lib/importers.nix { inherit lib; };
-
-          commonPackages = import ./packages/common { inherit pkgs; inherit (pkgs) nodePackages callPackage; };
-
-          pythonScope = pkgs.python3.pkgs.callPackage ./packages/python { };
-          pythonPackages = { inherit (pythonScope) aranet4 pwrbar; };
-
-          installApplication = pkgs.callPackage ./packages/darwin/installApplication.nix { };
-          darwinPackages = builtins.mapAttrs
-            (_: v: pkgs.callPackage v { inherit installApplication; })
-            (importers.flattenTree (importers.rakeLeaves ./darwin/packages));
-
-          # Only packages available on the current system.
-          filterSystem = lib.filterAttrs (_: v: lib.meta.availableOn { inherit system; } v);
-        in
-        {
-          packages = filterSystem (commonPackages // pythonPackages // darwinPackages);
-
-          devshells.default = import ./shell/dotfiles.nix { inherit pkgs inputs'; };
-        };
-    }));
+  outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
 
   # Automatic nix.conf settings (accepted automatically when 'accept-flake-config = true')
   nixConfig = {
@@ -90,6 +56,7 @@
     ##: --- utilities ----------------------------------------------------------
     flake-utils.url = "github:numtide/flake-utils";
     flake-parts = { url = "github:hercules-ci/flake-parts"; };
+    import-tree.url = "github:denful/import-tree";
     devshell = { url = "github:numtide/devshell"; inputs.nixpkgs.follows = "nixpkgs"; };
 
     nur.url = "github:nix-community/NUR";

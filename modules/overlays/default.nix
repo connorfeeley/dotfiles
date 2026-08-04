@@ -5,7 +5,6 @@
   self,
   lib,
   config,
-  collective,
   inputs,
   flake-parts-lib,
   moduleWithSystem,
@@ -22,6 +21,8 @@
     mkPackageOption
     types
     ;
+
+  inherit (self) collective;
 
   # FIXME: split this to shared/nixos/darwin-specific
   overlays = [

@@ -28,9 +28,9 @@ in
             specialArgs = rec {
               inherit self' self inputs' inputs;
               pkgs = self.pkgsets.pkgs' "x86_64-linux";
-              primaryUser.authorizedKeys = import ../secrets/authorized-keys.nix;
+              primaryUser.authorizedKeys = import ../../secrets/authorized-keys.nix;
 
-              # flake-lib = import ../lib {
+              # flake-lib = import ../../lib {
               #   inherit collective;
               #   lib = pkgs.lib;
               # };
@@ -119,9 +119,9 @@ in
             specialArgs = rec {
               inherit self' self inputs' inputs;
               pkgs = self.pkgsets.pkgs' "x86_64-linux";
-              primaryUser.authorizedKeys = import ../secrets/authorized-keys.nix;
+              primaryUser.authorizedKeys = import ../../secrets/authorized-keys.nix;
 
-              # flake-lib = import ../lib {
+              # flake-lib = import ../../lib {
               #   inherit collective;
               #   lib = pkgs.lib;
               # };
@@ -160,7 +160,7 @@ in
             specialArgs = rec {
               inherit self' self inputs' inputs;
               pkgs = self.pkgsets.pkgs' "x86_64-linux";
-              primaryUser.authorizedKeys = import ../secrets/authorized-keys.nix;
+              primaryUser.authorizedKeys = import ../../secrets/authorized-keys.nix;
             };
             modules = [
               collective.modules.global.dotfiles.guardian
@@ -204,7 +204,7 @@ in
             nixpkgs.config.cudaSupport = true;
 
             imports = [
-              ../lib/system
+              ../../lib/system
 
               collective.profiles.global.core
               collective.profiles.global.secrets
@@ -232,7 +232,7 @@ in
           {
             nixpkgs.config.allowUnfree = true;
             imports = [
-              ../lib/system
+              ../../lib/system
 
               collective.profiles.global.secrets
               collective.modules.nixos.media-dl
@@ -254,7 +254,7 @@ in
     perSystem = { system, collective, ... }:
       {
         _module.args = {
-          flake-lib = import ../lib {
+          flake-lib = import ../../lib {
             inherit collective;
             lib = (self.pkgsets.pkgs' system).lib;
           };
