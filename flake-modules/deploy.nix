@@ -21,7 +21,7 @@
     deploy = import ../deploy.nix {
       inherit self;
       inherit (self) collective;
-      inherit (inputs) deploy digga;
+      inherit (inputs) deploy;
     };
   };
 }

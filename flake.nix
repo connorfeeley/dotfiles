@@ -17,6 +17,8 @@
 
       perSystem = { config, lib, pkgs, inputs', system, ... }:
         let
+          importers = import ./lib/importers.nix { inherit lib; };
+
           commonPackages = import ./packages/common { inherit pkgs; inherit (pkgs) nodePackages callPackage; };
 
           pythonScope = pkgs.python3.pkgs.callPackage ./packages/python { };
@@ -25,7 +27,7 @@
           installApplication = pkgs.callPackage ./packages/darwin/installApplication.nix { };
           darwinPackages = builtins.mapAttrs
             (_: v: pkgs.callPackage v { inherit installApplication; })
-            (inputs.digga.lib.flattenTree (inputs.digga.lib.rakeLeaves ./darwin/packages));
+            (importers.flattenTree (importers.rakeLeaves ./darwin/packages));
 
           # Only packages available on the current system.
           filterSystem = lib.filterAttrs (_: v: lib.meta.availableOn { inherit system; } v);
@@ -73,7 +75,6 @@
     ##: --- system -------------------------------------------------------------
     home-manager = { url = "github:nix-community/home-manager/release-26.05"; inputs.nixpkgs.follows = "nixpkgs"; };
     darwin = { url = "github:LnL7/nix-darwin/nix-darwin-26.05"; inputs.nixpkgs.follows = "nixpkgs"; };
-    digga = { url = "github:divnix/digga"; inputs.nixpkgs.follows = "nixpkgs"; inputs.home-manager.follows = "home-manager"; inputs.darwin.follows = "darwin"; };
     nixos-wsl = { url = "github:nix-community/NixOS-WSL"; inputs.nixpkgs.follows = "nixpkgs"; };
     agenix = { url = "github:ryantm/agenix"; inputs.nixpkgs.follows = "nixpkgs"; };
     sops-nix = { url = "github:pogobanane/sops-nix/feat/home-manager-darwin"; inputs.nixpkgs.follows = "nixpkgs"; };

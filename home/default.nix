@@ -1,9 +1,9 @@
 { self, inputs, ... }:
 let
   inherit (inputs)
-    digga nix-colors nixos-vscode-server nix-index-database
+    nix-colors nixos-vscode-server nix-index-database
     sops-nix;
-  inherit (digga.lib) importExportableModules rakeLeaves;
+  inherit (import ../lib/importers.nix { inherit (inputs.nixpkgs) lib; }) importExportableModules;
 
   homeModules = importExportableModules ./modules;
 

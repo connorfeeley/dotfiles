@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-{ self, collective, deploy, digga }:
+{ self, collective, deploy }:
 
 let
   # mkDeploy takes a hostname and an architecture and returns the deploy configuration for that host.
@@ -26,7 +26,7 @@ let
   };
 in
 {
-  nodes = digga.lib.mkDeployNodes { } {
+  nodes = {
     workstation = mkDeploy "workstation" "x86_64-linux";
     workstation-wsl = mkDeploy "workstation-wsl" "x86_64-linux";
     rosy = mkDeploy "rosy" "aarch64-linux";

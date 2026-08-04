@@ -93,7 +93,7 @@
     lib = prev.lib.extend (_lfinal: _lprev: {
       our = import ../lib {
         inherit collective;
-        lib = inputs.digga.lib // prev.lib;
+        lib = prev.lib;
       };
     });
 

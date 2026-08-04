@@ -5,19 +5,21 @@
 { self, lib, inputs, flake-parts-lib, moduleWithSystem, withSystem, ... }:
 
 let
+  importers = import ../lib/importers.nix { inherit lib; };
+
   collective = {
     peers = import ../ops/metadata/peers.nix;
 
     modules = {
-      global = inputs.digga.lib.rakeLeaves ../modules;
-      nixos = inputs.digga.lib.rakeLeaves ../nixos/modules;
-      darwin = inputs.digga.lib.rakeLeaves ../darwin/modules;
+      global = importers.rakeLeaves ../modules;
+      nixos = importers.rakeLeaves ../nixos/modules;
+      darwin = importers.rakeLeaves ../darwin/modules;
     };
 
     profiles = {
-      global = inputs.digga.lib.rakeLeaves ../profiles;
-      nixos = inputs.digga.lib.rakeLeaves ../nixos/profiles;
-      darwin = inputs.digga.lib.rakeLeaves ../darwin/profiles;
+      global = importers.rakeLeaves ../profiles;
+      nixos = importers.rakeLeaves ../nixos/profiles;
+      darwin = importers.rakeLeaves ../darwin/profiles;
     };
 
     roles = {
@@ -27,14 +29,14 @@ let
     };
 
     machines = {
-      nixos = inputs.digga.lib.rakeLeaves ../nixos/machines;
-      darwin = inputs.digga.lib.rakeLeaves ../darwin/machines;
+      nixos = importers.rakeLeaves ../nixos/machines;
+      darwin = importers.rakeLeaves ../darwin/machines;
     };
 
     hmArgs = {
-      profiles = inputs.digga.lib.rakeLeaves ../home/profiles;
+      profiles = importers.rakeLeaves ../home/profiles;
       roles = import ../home/roles { inherit (self) collective; };
-      modules = builtins.attrValues (inputs.digga.lib.flattenTree (inputs.digga.lib.rakeLeaves ../home/modules));
+      modules = builtins.attrValues (importers.flattenTree (importers.rakeLeaves ../home/modules));
     };
   };
 in

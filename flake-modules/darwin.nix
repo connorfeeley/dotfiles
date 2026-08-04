@@ -31,7 +31,7 @@ in
 
               # flake-lib = import ../lib {
               #   inherit collective;
-              #   lib = inputs.digga.lib // pkgs.lib;
+              #   lib = pkgs.lib;
               # };
             };
             modules = [
@@ -102,7 +102,7 @@ in
         _module.args = {
           flake-lib = import ../lib {
             inherit collective;
-            lib = inputs.digga.lib // (self.pkgsets.pkgs' system).lib;
+            lib = (self.pkgsets.pkgs' system).lib;
           };
         };
       };
