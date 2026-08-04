@@ -11,13 +11,13 @@ let
     peers = import ../../ops/metadata/peers.nix;
 
     modules = {
-      global = importers.rakeLeaves ../global/_pending/modules;
+      global = importers.rakeLeaves ../global/_collective/modules;
       nixos = importers.rakeLeaves ../../nixos/modules;
       darwin = importers.rakeLeaves ../../darwin/modules;
     };
 
     profiles = {
-      global = importers.rakeLeaves ../../profiles;
+      global = importers.rakeLeaves ../global/_collective/profiles;
       nixos = importers.rakeLeaves ../../nixos/profiles;
       darwin = importers.rakeLeaves ../../darwin/profiles;
     };

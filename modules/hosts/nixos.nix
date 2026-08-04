@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-{ self, lib, inputs, flake-parts-lib, moduleWithSystem, withSystem, ... }:
+{ self, config, lib, inputs, flake-parts-lib, moduleWithSystem, withSystem, ... }:
 
 let
   inherit (flake-parts-lib)
@@ -13,6 +13,7 @@ let
     types;
 
   inherit (self) collective;
+  inherit (config.flake.modules) generic;
 in
 {
   config = {
@@ -48,7 +49,7 @@ in
               # collective.profiles.nixos.emacs
               # collective.profiles.nixos.pulseaudio
               # collective.profiles.nixos.virtualization.nixos-vm-host
-              collective.profiles.global.core
+              generic."profiles/core"
 
               nixosModules.workstation
               ({ ... }: {
@@ -127,11 +128,11 @@ in
               # };
             };
             modules = [
-              collective.modules.global.dotfiles.guardian
+              generic."modules/dotfiles/guardian"
               inputs.home-manager.nixosModules.home-manager
-              collective.modules.global.fup-options
+              generic."modules/fup-options"
               collective.profiles.nixos.core
-              collective.profiles.global.core
+              generic."profiles/core"
 
               collective.machines.nixos.h8tsner
               ({ ... }: {
@@ -163,15 +164,15 @@ in
               primaryUser.authorizedKeys = import ../../secrets/authorized-keys.nix;
             };
             modules = [
-              collective.modules.global.dotfiles.guardian
-              collective.modules.global.nix.caches
+              generic."modules/dotfiles/guardian"
+              generic."modules/nix/caches"
               collective.modules.nixos.cache
               inputs.agenix.nixosModules.age
               inputs.home-manager.nixosModules.home-manager
-              collective.modules.global.fup-options
+              generic."modules/fup-options"
               collective.profiles.nixos.core
-              collective.profiles.global.core
-              collective.profiles.global.networking.tailscale
+              generic."profiles/core"
+              generic."profiles/networking/tailscale"
               collective.profiles.nixos.builder
               collective.modules.nixos.substituter
 
@@ -204,17 +205,17 @@ in
             nixpkgs.config.cudaSupport = true;
 
             imports = [
-              ../../lib/system
+              generic."lib/system"
 
-              collective.profiles.global.core
-              collective.profiles.global.secrets
-              collective.modules.global.dotfiles.guardian
-              collective.modules.global.nix.caches
+              generic."profiles/core"
+              generic."profiles/secrets"
+              generic."modules/dotfiles/guardian"
+              generic."modules/nix/caches"
 
               collective.machines.nixos.workstation
 
-              collective.modules.global.nixos-vm
-              collective.modules.global.fup-options
+              generic."modules/nixos-vm"
+              generic."modules/fup-options"
 
               collective.modules.nixos.remote-unlock
               collective.modules.nixos.input-leap
@@ -232,9 +233,9 @@ in
           {
             nixpkgs.config.allowUnfree = true;
             imports = [
-              ../../lib/system
+              generic."lib/system"
 
-              collective.profiles.global.secrets
+              generic."profiles/secrets"
               collective.modules.nixos.media-dl
 
               ({ config, ... }:

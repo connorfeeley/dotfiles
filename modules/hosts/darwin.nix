@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-{ self, lib, inputs, flake-parts-lib, moduleWithSystem, withSystem, ... }:
+{ self, config, lib, inputs, flake-parts-lib, moduleWithSystem, withSystem, ... }:
 
 let
   inherit (flake-parts-lib)
@@ -13,6 +13,7 @@ let
     types;
 
   inherit (self) collective;
+  inherit (config.flake.modules) generic;
 in
 {
   config = {
@@ -49,7 +50,7 @@ in
               collective.profiles.darwin.postgres
               collective.profiles.darwin.virtualization.nixos-vm-host
               collective.profiles.darwin.networking.tools
-              collective.profiles.global.core
+              generic."profiles/core"
 
               nixosModules.MacBook-Pro
               ({ ... }: {
@@ -78,19 +79,19 @@ in
           {
             nixpkgs.config.allowUnfree = true;
             imports = [
-              ../../lib/system
+              generic."lib/system"
 
-              collective.profiles.global.core
-              collective.profiles.global.secrets
+              generic."profiles/core"
+              generic."profiles/secrets"
 
-              collective.modules.global.nix-config-defaults
-              collective.modules.global.dotfiles.guardian
-              collective.modules.global.fup-options
-              collective.modules.global.nix.caches
+              generic."modules/nix-config-defaults"
+              generic."modules/dotfiles/guardian"
+              generic."modules/fup-options"
+              generic."modules/nix/caches"
 
               # Attic
               collective.modules.darwin.attic
-              collective.modules.global.cache
+              generic."modules/cache"
 
               collective.machines.darwin.MacBook-Pro
             ];
