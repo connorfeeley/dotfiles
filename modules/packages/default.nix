@@ -3,26 +3,31 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 {
-  perSystem = { config, lib, pkgs, inputs', system, ... }:
+  perSystem = { lib, pkgs, system, ... }:
     let
-      importers = import ../../lib/importers.nix { inherit lib; };
+      commonPackages = import ./_derivations/common { inherit pkgs; inherit (pkgs) nodePackages callPackage; };
 
-      commonPackages = import ../../packages/common { inherit pkgs; inherit (pkgs) nodePackages callPackage; };
-
-      pythonScope = pkgs.python3.pkgs.callPackage ../../packages/python { };
+      pythonScope = pkgs.python3.pkgs.callPackage ./_derivations/python { };
       pythonPackages = { inherit (pythonScope) aranet4 pwrbar; };
 
-      installApplication = pkgs.callPackage ../../packages/darwin/installApplication.nix { };
+      installApplication = pkgs.callPackage ./_derivations/darwin/installApplication.nix { };
       darwinPackages = builtins.mapAttrs
         (_: v: pkgs.callPackage v { inherit installApplication; })
-        (importers.flattenTree (importers.rakeLeaves ../../darwin/packages));
+        {
+          amphetamine-enhancer = ./_derivations/darwin-packages/amphetamine-enhancer.nix;
+          better-display = ./_derivations/darwin-packages/better-display.nix;
+          emacs-plus = ./_derivations/darwin-packages/emacs-plus.nix;
+          hammerspoon = ./_derivations/darwin-packages/hammerspoon.nix;
+          mints = ./_derivations/darwin-packages/mints;
+          native-youtube = ./_derivations/darwin-packages/native-youtube.nix;
+          orion-browser = ./_derivations/darwin-packages/orion-browser;
+          yabai = ./_derivations/darwin-packages/yabai.nix;
+        };
 
       # Only packages available on the current system.
       filterSystem = lib.filterAttrs (_: v: lib.meta.availableOn { inherit system; } v);
     in
     {
       packages = filterSystem (commonPackages // pythonPackages // darwinPackages);
-
-      devshells.default = import ../../shell/dotfiles.nix { inherit pkgs inputs'; };
     };
 }

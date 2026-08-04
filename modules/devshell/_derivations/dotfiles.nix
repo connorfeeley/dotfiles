@@ -16,7 +16,7 @@ let
 
   nix = pkgs.nixVersions.latest;
 
-  scripts = pkgs.callPackage ./scripts { };
+  scripts = pkgs.callPackage ../../../shell/scripts { };
 
   withCategory = category: attrset: attrset // { inherit category; };
   pkgWithCategory = category: package: { inherit package category; };
