@@ -14,6 +14,7 @@ let
 
   inherit (self) collective;
   inherit (config.flake.modules) generic;
+  thirdPartyHomeManager = config.flake.modules.nixos."third-party/home-manager";
 in
 {
   config = {
@@ -38,7 +39,7 @@ in
             };
             modules = [
               inputs.agenix.nixosModules.age
-              inputs.home-manager.nixosModules.home-manager
+              thirdPartyHomeManager
               inputs.nur.modules.nixos.default
               inputs.nixos-vscode-server.nixosModules.default
               inputs.nurpkgs.nixosModules.mellanox
@@ -129,7 +130,7 @@ in
             };
             modules = [
               generic."modules/dotfiles/guardian"
-              inputs.home-manager.nixosModules.home-manager
+              thirdPartyHomeManager
               generic."modules/fup-options"
               collective.profiles.nixos.core
               generic."profiles/core"
@@ -168,7 +169,7 @@ in
               generic."modules/nix/caches"
               collective.modules.nixos.cache
               inputs.agenix.nixosModules.age
-              inputs.home-manager.nixosModules.home-manager
+              thirdPartyHomeManager
               generic."modules/fup-options"
               collective.profiles.nixos.core
               generic."profiles/core"

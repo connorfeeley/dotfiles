@@ -14,6 +14,7 @@ let
 
   inherit (self) collective;
   inherit (config.flake.modules) generic;
+  thirdPartyHomeManager = config.flake.modules.darwin."third-party/home-manager";
 in
 {
   config = {
@@ -37,7 +38,7 @@ in
             };
             modules = [
               inputs.agenix.nixosModules.age # `nixosModules` is correct, even for darwin
-              inputs.home-manager.darwinModules.home-manager
+              thirdPartyHomeManager
 
               collective.modules.darwin.amphetamine
               collective.modules.darwin.tailscale
