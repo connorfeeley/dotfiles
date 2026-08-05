@@ -12,24 +12,20 @@ let
 
     modules = {
       global = importers.rakeLeaves ../global/_collective/modules;
-      nixos = importers.rakeLeaves ../../nixos/modules;
       darwin = importers.rakeLeaves ../../darwin/modules;
     };
 
     profiles = {
       global = importers.rakeLeaves ../global/_collective/profiles;
-      nixos = importers.rakeLeaves ../../nixos/profiles;
       darwin = importers.rakeLeaves ../../darwin/profiles;
     };
 
     roles = {
-      nixos = import ../../nixos/roles { inherit (self) collective; };
       darwin = import ../../darwin/roles { inherit (self) collective; };
       home = import ../../home/roles { inherit (self) collective; };
     };
 
     machines = {
-      nixos = importers.rakeLeaves ../../nixos/machines;
       darwin = importers.rakeLeaves ../../darwin/machines;
     };
 

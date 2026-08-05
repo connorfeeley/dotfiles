@@ -12,8 +12,7 @@ let
     mkPackageOption
     types;
 
-  inherit (self) collective;
-  inherit (config.flake.modules) generic;
+  inherit (config.flake.modules) generic nixos;
   thirdPartyHomeManager = config.flake.modules.nixos."third-party/home-manager";
 in
 {
@@ -44,9 +43,9 @@ in
               inputs.nixos-vscode-server.nixosModules.default
               inputs.nurpkgs.nixosModules.mellanox
 
-              collective.profiles.nixos.core
-              collective.profiles.nixos.xorg
-              collective.profiles.nixos.wine
+              nixos."profiles/core"
+              nixos."profiles/xorg"
+              nixos."profiles/wine"
               # collective.profiles.nixos.emacs
               # collective.profiles.nixos.pulseaudio
               # collective.profiles.nixos.virtualization.nixos-vm-host
@@ -69,46 +68,48 @@ in
                 };
               })
             ]
-            ++ collective.roles.nixos.graphical
-            ++ collective.roles.nixos.server
-            ++ collective.roles.nixos.tangible
-            ++ collective.roles.nixos.virt
-            ++ collective.roles.nixos.fpgadev
-            ++ (with collective.profiles.nixos; [
-              core
-              hardware.amd
-              nvidia
-              virtualisation.vm-variant
-              hidpi
-              smart
+            ++ [ nixos."roles/graphical" ]
+            ++ [ nixos."roles/server" ]
+            ++ [ nixos."roles/tangible" ]
+            ++ [ nixos."roles/virt" ]
+            ++ [ nixos."roles/fpgadev" ]
+            ++ [
+              # "profiles/core" already imported above; a deferredModule loses
+              # the raw-path key-based dedup a second reference relied on.
+              nixos."profiles/hardware/amd"
+              nixos."profiles/nvidia"
+              nixos."profiles/virtualisation/vm-variant"
+              nixos."profiles/hidpi"
+              nixos."profiles/smart"
 
-              builder
+              nixos."profiles/builder"
               # binary-cache
 
-              mail
+              nixos."profiles/mail"
 
-              workstations.flatpak
-              games
+              nixos."profiles/workstations/flatpak"
+              nixos."profiles/games"
 
-              desktop.common
-              desktop.input-leap
-              sunshine
-              xorg
-              # hm-xmonad
-              kde
-              # xfce
-              # pantheon
+              # "profiles/desktop/common" already imported via "roles/graphical"
+              # above; see the "profiles/core" note.
+              nixos."profiles/desktop/input-leap"
+              nixos."profiles/sunshine"
+              # "profiles/xorg" already imported above; see the "profiles/core" note.
+              # nixos."profiles/hm-xmonad"
+              nixos."profiles/kde"
+              # nixos."profiles/xfce"
+              # nixos."profiles/pantheon"
 
-              grafana
+              nixos."profiles/grafana"
 
-              # virtualisation.arion
+              # nixos."profiles/virtualisation/arion"
 
-              # hardware.machine-check-exception
+              # nixos."profiles/hardware/machine-check-exception"
 
-              login.sddm
-              # login.gdm
-              # gnome-desktop
-            ]);
+              nixos."profiles/login/sddm"
+              # nixos."profiles/login/gdm"
+              # nixos."profiles/gnome-desktop"
+            ];
           });
 
         h8tsner = withSystem "x86_64-linux" (ctx@{ self', inputs', config, ... }:
@@ -132,10 +133,10 @@ in
               generic."modules/dotfiles/guardian"
               thirdPartyHomeManager
               generic."modules/fup-options"
-              collective.profiles.nixos.core
+              nixos."profiles/core"
               generic."profiles/core"
 
-              collective.machines.nixos.h8tsner
+              nixos."machines/h8tsner"
               ({ ... }: {
                 nixpkgs.hostPlatform = system;
                 nixpkgs.config.allowUnfree = true;
@@ -167,17 +168,17 @@ in
             modules = [
               generic."modules/dotfiles/guardian"
               generic."modules/nix/caches"
-              collective.modules.nixos.cache
+              nixos."modules/cache"
               inputs.agenix.nixosModules.age
               thirdPartyHomeManager
               generic."modules/fup-options"
-              collective.profiles.nixos.core
+              nixos."profiles/core"
               generic."profiles/core"
               generic."profiles/networking/tailscale"
-              collective.profiles.nixos.builder
-              collective.modules.nixos.substituter
+              nixos."profiles/builder"
+              nixos."modules/substituter"
 
-              collective.machines.nixos."proxmox-builder"
+              nixos."machines/proxmox-builder"
               ({ ... }: {
                 nixpkgs.hostPlatform = system;
                 nixpkgs.config.allowUnfree = true;
@@ -200,7 +201,7 @@ in
       nixosModules.workstation =
         (moduleWithSystem (
           perSystem@{ system, config, inputs, pkgs, lib, self }:
-          nixos@{ ... }:
+          { ... }:
           {
             nixpkgs.config.allowUnfree = true;
             nixpkgs.config.cudaSupport = true;
@@ -213,16 +214,16 @@ in
               generic."modules/dotfiles/guardian"
               generic."modules/nix/caches"
 
-              collective.machines.nixos.workstation
+              nixos."machines/workstation"
 
               generic."modules/nixos-vm"
               generic."modules/fup-options"
 
-              collective.modules.nixos.remote-unlock
-              collective.modules.nixos.input-leap
-              collective.modules.nixos.substituter
-              collective.modules.nixos.audio
-              collective.modules.nixos.cache
+              nixos."modules/remote-unlock"
+              nixos."modules/input-leap"
+              nixos."modules/substituter"
+              nixos."modules/audio"
+              nixos."modules/cache"
             ];
           }
         ));
@@ -230,14 +231,14 @@ in
       nixosModules.media-dl =
         (moduleWithSystem (
           perSystem@{ system, config, inputs, pkgs, lib, self }:
-          nixos@{ ... }:
+          { ... }:
           {
             nixpkgs.config.allowUnfree = true;
             imports = [
               generic."lib/system"
 
               generic."profiles/secrets"
-              collective.modules.nixos.media-dl
+              ../nixos/modules/_derivations/media-dl.nix
 
               ({ config, ... }:
                 let inherit (config.lib.dotfiles.secrets) secretsDir secretsGroup;
