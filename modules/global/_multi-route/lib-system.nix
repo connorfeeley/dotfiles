@@ -37,7 +37,7 @@ in
 {
   lib.dotfiles = rec {
     fsPath = "/etc/dotfiles";
-    srcPath = toString ../_collective;
+    srcPath = toString ../../..;
     userConfigPath = srcPath + "/home/users/${defaultUsername}/config";
 
     secrets = rec {
@@ -46,7 +46,7 @@ in
       # admin user. although the username may vary across systems, each "primary
       # user" will still be in the `admin` group.
       secretsGroup = if pkgs.stdenv.isLinux then "secrets" else "admin";
-      secretsDir = toString ../_collective/secrets;
+      secretsDir = let d = ../../../secrets; in assert builtins.pathExists d; toString d;
       mkAgeSecret = name: {
         "${name}" = {
           file = "${secretsDir}/${name}.age";

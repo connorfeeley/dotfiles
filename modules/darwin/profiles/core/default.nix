@@ -79,7 +79,16 @@
       };
 
       # Add homebrew and macports packages to PATH
-      environment.systemPath = [ config.homebrew.prefix "/opt/local/bin" ];
+      #
+      # Explicit priority, not layout-dependent collection order: nix-darwin's
+      # own environment module (modules/environment/default.nix) merges
+      # `[ (makeBinPath cfg.profiles) ]` at the default priority (1000) with
+      # `mkOrder 1200 [ "/usr/local/bin:..." ]`. This must sit strictly
+      # between the two to keep the nix-managed profile paths ahead of
+      # homebrew/macports, and homebrew/macports ahead of the system paths,
+      # regardless of which file nix-darwin or this repo happens to traverse
+      # first.
+      environment.systemPath = lib.mkOrder 1100 [ config.homebrew.prefix "/opt/local/bin" ];
 
       environment.pathsToLink = [ "/Applications" ];
 
