@@ -12,8 +12,7 @@ let
     mkPackageOption
     types;
 
-  inherit (self) collective;
-  inherit (config.flake.modules) generic;
+  inherit (config.flake.modules) generic darwin;
   thirdPartyHomeManager = config.flake.modules.darwin."third-party/home-manager";
 in
 {
@@ -40,17 +39,17 @@ in
               inputs.agenix.nixosModules.age # `nixosModules` is correct, even for darwin
               thirdPartyHomeManager
 
-              collective.modules.darwin.amphetamine
-              collective.modules.darwin.tailscale
-              collective.modules.darwin.input-leap
-              collective.modules.darwin.hammerspoon
+              darwin."modules/amphetamine"
+              darwin."modules/tailscale"
+              darwin."modules/input-leap"
+              darwin."modules/hammerspoon"
 
-              collective.profiles.darwin.core
-              # collective.profiles.darwin.emacs
-              collective.profiles.darwin.pulseaudio
-              collective.profiles.darwin.postgres
-              collective.profiles.darwin.virtualization.nixos-vm-host
-              collective.profiles.darwin.networking.tools
+              darwin."profiles/core"
+              # darwin."profiles/emacs"
+              darwin."profiles/pulseaudio"
+              darwin."profiles/postgres"
+              darwin."profiles/virtualization/nixos-vm-host"
+              darwin."profiles/networking/tools"
               generic."profiles/core"
 
               nixosModules.MacBook-Pro
@@ -69,14 +68,14 @@ in
                   ];
                 };
               })
-            ] ++ collective.roles.darwin.workstation;
+            ] ++ [ darwin."roles/workstation" ];
           });
       };
 
       nixosModules.MacBook-Pro =
         (moduleWithSystem (
           perSystem@{ system, config, inputs, pkgs, lib, self }:
-          darwin@{ ... }:
+          { ... }:
           {
             nixpkgs.config.allowUnfree = true;
             imports = [
@@ -91,10 +90,10 @@ in
               generic."modules/nix/caches"
 
               # Attic
-              collective.modules.darwin.attic
+              darwin."modules/attic"
               generic."modules/cache"
 
-              collective.machines.darwin.MacBook-Pro
+              darwin."machines/MacBook-Pro"
             ];
           }
         ));

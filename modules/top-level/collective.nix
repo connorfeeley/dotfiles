@@ -3,31 +3,21 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 { self, lib, inputs, flake-parts-lib, moduleWithSystem, withSystem, ... }:
-
 let
   importers = import ../../lib/importers.nix { inherit lib; };
 
   collective = {
     peers = import ../../ops/metadata/peers.nix;
 
-    modules = {
-      global = importers.rakeLeaves ../global/_collective/modules;
-      darwin = importers.rakeLeaves ../../darwin/modules;
-    };
+    modules = { };
 
-    profiles = {
-      global = importers.rakeLeaves ../global/_collective/profiles;
-      darwin = importers.rakeLeaves ../../darwin/profiles;
-    };
+    profiles = { };
 
     roles = {
-      darwin = import ../../darwin/roles { inherit (self) collective; };
       home = import ../../home/roles { inherit (self) collective; };
     };
 
-    machines = {
-      darwin = importers.rakeLeaves ../../darwin/machines;
-    };
+    machines = { };
 
     hmArgs = {
       profiles = importers.rakeLeaves ../../home/profiles;
