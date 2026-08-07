@@ -1,10 +1,9 @@
 { ... }:
 {
-  # EXPERIMENT (task #11): explicit `key` instead of a path reference, to
-  # test whether it reproduces path-typed dedup for a route-multiplicity
-  # name. See results-05-darwin.md for the scope this result licenses.
-  flake.modules.generic."modules/nix/caches" = {
-    key = "flake.modules.generic.\"modules/nix/caches\"";
-    imports = [ (import ./_multi-route/modules-nix-caches.nix) ];
-  };
+  # Kept as a path reference: reachable via more than one route on some hosts
+  # (nixos workstation and proxmox-builder both import it directly *and*
+  # transitively through "modules/cache"). Route-multiplicity, not sibling
+  # avoidance; see modules/global/lib-system.nix for the full mechanism and
+  # the `_multi-route/` allowlist rationale.
+  flake.modules.generic."modules/nix/caches" = ./_multi-route/modules-nix-caches.nix;
 }
