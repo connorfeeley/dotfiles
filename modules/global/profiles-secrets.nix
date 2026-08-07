@@ -1,10 +1,10 @@
 { ... }:
 {
-  # Kept as a path reference: reachable via more than one route on some hosts
-  # (nixos workstation imports it transitively through "nixosModules.workstation"
-  # *and* through "roles/graphical"; darwin MacBook-Pro likewise through
-  # "nixosModules.MacBook-Pro" *and* "roles/workstation"). Route-multiplicity,
-  # not sibling avoidance; see modules/global/lib-system.nix for the full
-  # mechanism and the `_multi-route/` allowlist rationale.
-  flake.modules.generic."profiles/secrets" = ./_multi-route/profiles-secrets.nix;
+  # EXPERIMENT (task #11): explicit `key` instead of a path reference, to
+  # test whether it reproduces path-typed dedup for a route-multiplicity
+  # name. See results-05-darwin.md for the scope this result licenses.
+  flake.modules.generic."profiles/secrets" = {
+    key = "flake.modules.generic.\"profiles/secrets\"";
+    imports = [ (import ./_multi-route/profiles-secrets.nix) ];
+  };
 }
