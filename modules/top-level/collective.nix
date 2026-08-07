@@ -13,17 +13,9 @@ let
 
     profiles = { };
 
-    roles = {
-      home = import ../../home/roles { inherit (self) collective; };
-    };
+    roles = { };
 
     machines = { };
-
-    hmArgs = {
-      profiles = importers.rakeLeaves ../../home/profiles;
-      roles = import ../../home/roles { inherit (self) collective; };
-      modules = builtins.attrValues (importers.flattenTree (importers.rakeLeaves ../../home/modules));
-    };
   };
 in
 {

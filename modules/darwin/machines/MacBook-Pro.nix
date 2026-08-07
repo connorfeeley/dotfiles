@@ -6,9 +6,7 @@
 
       inherit (config.lib.dotfiles.secrets) secretsDir secretsGroup;
 
-      inherit (self.collective) hmArgs;
-
-      inherit (hmArgs) roles;
+      inherit (self.modules) homeManager;
     in
     {
       ### === users ================================================================
@@ -39,24 +37,58 @@
       # ];
       home-manager.users = {
         "${config.dotfiles.guardian.username}" = {
-          imports =
-            (lib.flatten [
-              hmArgs.profiles.core
-              (_: { imports = [ ../../../lib/home ]; })
-              hmArgs.modules
-            ] ++ [
-              # NUR's homeManager module sets nixpkgs.overlays, which conflicts
-              # with home-manager.useGlobalPkgs (warns in 26.05, will error later).
-              # The overlay is already applied at the system pkgs level via
-              # flake-modules/overlays.nix (inputs.nur.overlays.default).
-              self.inputs.nix-colors.homeManagerModules.default
-              self.inputs.sops-nix.homeManagerModules.sops
-              self.inputs.nix-colors.homeManagerModule
-              self.inputs.nixos-vscode-server.nixosModules.home
-              self.inputs.nix-index-database.homeModules.nix-index
-            ]
-            ++ (with roles; workstation ++ macos ++ trusted ++ webdev ++ security ++ developer ++ emacs-config)
-            ++ (with hmArgs.profiles; [ shells.fish desktop.vnc work media sync aws emacs ]));
+          imports = [
+            homeManager."profiles/core"
+            homeManager."lib/home"
+            homeManager."modules/buku"
+            homeManager."modules/development/nix"
+            homeManager."modules/development/rust"
+            homeManager."modules/gpg-agent"
+            homeManager."modules/input-leap"
+            homeManager."modules/iterm2"
+            homeManager."modules/mbsync-darwin"
+            homeManager."modules/skhd"
+            homeManager."modules/syncthing"
+            homeManager."modules/theme"
+
+            # NUR's homeManager module sets nixpkgs.overlays, which conflicts
+            # with home-manager.useGlobalPkgs (warns in 26.05, will error later).
+            # The overlay is already applied at the system pkgs level via
+            # flake-modules/overlays.nix (inputs.nur.overlays.default).
+            self.inputs.nix-colors.homeManagerModules.default
+            self.inputs.sops-nix.homeManagerModules.sops
+            self.inputs.nix-colors.homeManagerModule
+            self.inputs.nixos-vscode-server.nixosModules.home
+            self.inputs.nix-index-database.homeModules.nix-index
+          ]
+          ### Roles
+          #
+          # See results-06-home.md's duplicate-reference scan: pre-migration
+          # this composed "workstation ++ macos ++ trusted ++ webdev ++
+          # security ++ developer ++ emacs-config", where "trusted", "webdev",
+          # "security" and "developer" all duplicated "roles/workstation"'s
+          # own internal composition. A deferredModule reference carries no
+          # path-based key to dedup a second listing the way `collective`'s
+          # raw paths used to, so those redundant roles are not repeated here.
+          ++ [
+            homeManager."roles/workstation"
+            homeManager."roles/macos"
+            homeManager."roles/emacs-config"
+          ]
+          ### Profiles
+          #
+          # "profiles/core" (already listed above directly), "profiles/shells/fish"
+          # (already provided by "roles/workstation" via "roles/shell"),
+          # "profiles/aws" (already provided by "roles/workstation" via
+          # "roles/webdev") and "profiles/emacs" (already provided by
+          # "roles/emacs-config") are not repeated here; see the "Roles" note
+          # above.
+          ++ [
+            homeManager."profiles/desktop/vnc"
+            homeManager."profiles/work"
+            homeManager."profiles/media"
+            homeManager."profiles/sync"
+          ];
 
           # imports = [ ../../home/modules/iterm2.nix ];
           _module.args.inputs = self.inputs;
