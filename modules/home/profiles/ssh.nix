@@ -2,7 +2,7 @@
 {
   flake.modules.homeManager."profiles/ssh" = { self, lib, pkgs, ... }:
 let
-  inherit (self.collective.peers.hosts) cfeeley-laptop;
+  inherit (self.flake-lib.peers.hosts) cfeeley-laptop;
 
   inherit (pkgs.stdenv) isDarwin;
 

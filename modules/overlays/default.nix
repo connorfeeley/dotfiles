@@ -22,8 +22,6 @@
     types
     ;
 
-  inherit (self) collective;
-
   # FIXME: split this to shared/nixos/darwin-specific
   overlays = [
     inputs.agenix.overlays.default
@@ -92,8 +90,7 @@
       ;
 
     lib = prev.lib.extend (_lfinal: _lprev: {
-      our = import ../lib {
-        inherit collective;
+      our = import ../../lib {
         lib = prev.lib;
       };
     });
@@ -129,13 +126,11 @@
     });
   };
 in {
-  config = rec {
-    flake.all-overlays.cfeeley-overlay = overlays;
+  config = {
     flake.overlays.packagesOverlay = packagesOverlay;
     flake.pkgsets = {
       pkgs' = system: (import inputs.nixpkgs {
-        inherit system;
-        overlays = flake.all-overlays.cfeeley-overlay;
+        inherit system overlays;
         config = {
           nixpkgs.config.allowUnfree = true;
           allowUnfree = true;

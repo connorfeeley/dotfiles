@@ -1,4 +1,7 @@
-{ lib, collective, }:
+{ lib, }:
+let
+  peersData = import ../ops/metadata/peers.nix;
+in
 lib.makeExtensible (_self: rec {
   # treesWithValue :: (String -> Any -> Bool) -> [String] -> AttrSet -> [String]
   #
@@ -38,9 +41,11 @@ lib.makeExtensible (_self: rec {
   treesWithEnabledLeaf = path: attrs: treesWithValue (_: v: v) path attrs;
 
   peers = rec {
-    getHost = hostName: collective.peers.hosts.${hostName} or null;
+    inherit (peersData) hosts networks;
+
+    getHost = hostName: hosts.${hostName} or null;
     getNet = network:
-      if network != null then collective.peers.networks.${network} else false;
+      if network != null then networks.${network} else false;
 
     # If 'ssh_port' is set in hosts.toml for the supplied host, then use that; otherwise use port 22.
     getSshPort = hostName: (getHost hostName).ssh_port or 22;

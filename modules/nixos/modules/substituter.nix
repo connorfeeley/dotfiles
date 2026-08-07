@@ -2,7 +2,7 @@
 {
   flake.modules.nixos."modules/substituter" = { self, config, lib, pkgs, ... }:
 let
-  inherit (self.collective.peers) networks;
+  inherit (self.flake-lib.peers) networks;
 
   cfg = config.substituter;
 in

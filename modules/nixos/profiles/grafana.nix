@@ -2,7 +2,7 @@
 {
   flake.modules.nixos."profiles/grafana" = { self, config, lib, ... }:
 let
-  inherit (self.collective) peers;
+  inherit (self.flake-lib) peers;
 
   inherit (lib) filterAttrs mapAttrs attrValues flatten;
 

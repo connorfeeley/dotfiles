@@ -47,7 +47,7 @@
           virtualisation.darwin-builder.memorySize = 4096 * 2;
           virtualisation.cores = 8;
 
-          users.users.builder.openssh.authorizedKeys.keys = (self.collective.peers.hosts.MacBook-Pro).keys;
+          users.users.builder.openssh.authorizedKeys.keys = (self.flake-lib.peers.hosts.MacBook-Pro).keys;
           services.openssh.enable = true;
           programs.ssh.extraConfig = ''
             Host bikes.cfeeley.org

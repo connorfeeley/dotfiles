@@ -2,7 +2,7 @@
 {
   flake.modules.nixos."machines/workstation" = { self, config, options, lib, pkgs, primaryUser, ... }:
 let
-  inherit (self.collective) peers;
+  inherit (self.flake-lib) peers;
   hostName = "workstation";
 
   inherit (config.lib.dotfiles.secrets) secretsDir secretsGroup;
