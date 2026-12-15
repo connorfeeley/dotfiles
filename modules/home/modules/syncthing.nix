@@ -117,8 +117,7 @@ in
               "--no-browser"
               "--no-restart"
               "--logflags=0"
-            ] ++ (optionals (cfg.extraOptions != [ ])
-              (escapeShellArgs cfg.extraOptions));
+            ] ++ cfg.extraOptions;
             RunAtLoad = true;
             EnvironmentVariables = {
               HOME = config.home.homeDirectory;

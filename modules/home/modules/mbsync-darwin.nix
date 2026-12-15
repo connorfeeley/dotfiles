@@ -16,8 +16,17 @@ let
 
   cfg = config.services.mbsync-darwin;
 
-  mbsyncOptions = [ "--all" ] ++ optional (cfg.verbose) "--verbose"
-    ++ optional (cfg.configFile != "") "--config ${cfg.configFile}";
+  mbsyncOptions = [ "--all" ] ++ optional cfg.verbose "--verbose"
+    ++ optionals (cfg.configFile != "") [ "--config" cfg.configFile ];
+
+  mbsyncScript = pkgs.writeShellScript "mbsync-darwin" ''
+    set -euo pipefail
+    export PATH="${lib.makeBinPath [ pkgs.pass pkgs.gnupg pkgs.coreutils pkgs.mu cfg.package ]}:$PATH"
+    export GNUPGHOME="${config.programs.gpg.homedir}"
+    export PASSWORD_STORE_DIR="${config.programs.password-store.settings.PASSWORD_STORE_DIR or "${config.xdg.dataHome}/pass"}"
+    ${cfg.package}/bin/mbsync ${escapeShellArgs mbsyncOptions}
+    ${optionalString (cfg.postExec != "") cfg.postExec}
+  '';
 in
 {
 
@@ -71,12 +80,7 @@ in
     launchd.agents.mbsync = {
       enable = true;
       config = {
-        Program = "${cfg.package}/bin/mbsync";
-        ProgramArguments = [
-          "${concatStringsSep " " mbsyncOptions}"
-          (mkIf cfg.verbose "--verbose")
-          "${optionalString (cfg.postExec != "") cfg.postExec}"
-        ];
+        ProgramArguments = [ "${mbsyncScript}" ];
         RunAtLoad = true;
         KeepAlive = false;
         StartInterval = cfg.startInterval;

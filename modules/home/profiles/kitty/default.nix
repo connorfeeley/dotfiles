@@ -71,7 +71,7 @@ in
       background_opacity = if isDarwin then "0.85" else "1.0";
       dynamic_background_opacity = true;
 
-      kitty_mod = lib.mkIf isLinux "ctrl+shift";
+      kitty_mod = if isLinux then "ctrl+shift" else "ctrl+opt+cmd";
     };
     # // (lib.mkForce modus-vivendi-faint); # force kitty colorscheme (also set by stylix)
     keybindings = {

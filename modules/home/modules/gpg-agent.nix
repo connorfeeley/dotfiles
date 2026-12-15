@@ -30,7 +30,6 @@ let
     else
       "gnupg/d.${hash}/${dir}";
   gpgconf = dir: "%t/${sockRelPath dir}";
-  gpgconf' = dir: "/tmp/${sockRelPath dir}";
 
   # Act like `xxd -r -p | base32` but with z-base-32 alphabet and no trailing padding.
   # Written in Nix for purity.
@@ -249,8 +248,8 @@ in
         (lib.optionalString (cfg.pinentryFlavor != null && cfg.pinentryFlavor != "mac" && cfg.pinentryFlavor != "touchid") "pinentry-program ${pkgs."pinentry-${cfg.pinentryFlavor}"}/bin/pinentry")
 
         # NOTE: pinentry-touchid ALSO requires pinentry-program be 'pinentry-mac'
-        (lib.optionalString (cfg.pinentryFlavor == "mac") "pinentry-program /opt/homebrew/bin/pinentry-mac")
-        (lib.optionalString (cfg.pinentryFlavor == "touchid") "pinentry-program ${osConfig.homebrew.prefix}/bin/pinentry-touchid")
+        (lib.optionalString (cfg.pinentryFlavor == "mac") "pinentry-program ${pkgs.pinentry_mac}/Applications/pinentry-mac.app/Contents/MacOS/pinentry-mac")
+        (lib.optionalString (cfg.pinentryFlavor == "touchid") "pinentry-program ${osConfig.homebrew.prefix or "/opt/homebrew"}/bin/pinentry-touchid")
         "\n" # Trailing newline is important - avoids pinentry-program being jammed with the extraConfig.
       ]) + cfg.extraConfig;
 
@@ -268,7 +267,7 @@ in
 
       # Trailing newlines are important
       home.activation.writeGpgSshControl = lib.mkIf (cfg.sshKeys != null) (lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        echo "${(lib.concatMapStrings (s: '' ${s} '') cfg.sshKeys)}" > "${homedir}/sshcontrol"
+        $DRY_RUN_CMD printf '%s\n' ${lib.escapeShellArgs cfg.sshKeys} > "${homedir}/sshcontrol"
       '');
     }
 
@@ -361,42 +360,6 @@ in
       home.sessionVariables.SSH_AUTH_SOCK =
         "$(${pkgs.gnupg}/bin/gpgconf --list-dirs agent-ssh-socket)";
     }
-
-    (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (lib.mkMerge [
-      {
-        launchd.agents.gpg-agent = {
-          enable = true;
-          config = {
-            Program = "${gpgPkg}/bin/gpg-agent";
-            ProgramArguments =
-              [ "--supervised" (lib.mkIf cfg.verbose "--verbose") ];
-            RunAtLoad = true;
-            EnvironmentVariables = { GNUPGHOME = homedir; };
-            KeepAlive.SuccessfulExit = false;
-            Sockets.gpg-agent = {
-              SockPathName = gpgconf' "S.gpg-agent";
-              SockPathMode = 600;
-              SockServiceName = "gpg-agent";
-            };
-          };
-        };
-      }
-      (lib.mkIf cfg.enableSshSupport {
-        launchd.agents.gpg-agent-ssh = {
-          enable = true;
-          config = {
-            RunAtLoad = true;
-            EnvironmentVariables = { GNUPGHOME = homedir; };
-            KeepAlive.SuccessfulExit = false;
-            Sockets.gpg-agent-ssh = {
-              SockPathName = gpgconf' "S.gpg-agent.ssh";
-              SockPathMode = 600;
-              SockServiceName = "gpg-agent-ssh";
-            };
-          };
-        };
-      })
-    ]))
   ]);
 }
   ;

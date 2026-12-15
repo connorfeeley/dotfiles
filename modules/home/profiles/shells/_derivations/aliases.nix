@@ -22,11 +22,6 @@
 
   tree = "eza --tree";
 
-  # Flush DNS cache
-  flushdns = "dscacheutil -flushcache";
-
-  mkcd = "mkdir -p $1 && cd $1";
-
   # Nix aliases
   nix = "nix --print-build-logs --show-trace";
   nis = "nix search nixpkgs";

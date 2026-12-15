@@ -5,7 +5,6 @@
   # most don't belong on a server, etc.
   home.packages = with pkgs; [
     ## === Uncategorized Packages ===
-    just # <- Just a command runner
     speedtest-cli
     asciiquarium
     # webtorrent-cli # FIXME: broken
@@ -47,17 +46,13 @@
     mmdoc # <- Markdown documentation generator
   ]);
 
-  fonts.fontconfig.enable = true;
-
   programs.ncspot.enable = true; # Spotify ncurses client
 
-  programs.bottom.enable = true;
   programs.eza.enable = true;
   programs.eza.enableBashIntegration = true;
   programs.eza.enableZshIntegration = true;
   programs.jq.enable = true;
   programs.pandoc.enable = true;
-  programs.tealdeer.enable = true;
 }
   ;
 }

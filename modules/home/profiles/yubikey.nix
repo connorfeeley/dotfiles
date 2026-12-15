@@ -1,15 +1,14 @@
 { ... }:
 {
-  flake.modules.homeManager."profiles/yubikey" = { lib, pkgs, inputs, ... }:
+  flake.modules.homeManager."profiles/yubikey" = { lib, pkgs, ... }:
 let
-  inherit (pkgs.stdenv) targetPlatform;
-  inherit (inputs.flake-utils.lib.system) aarch64-darwin;
+  inherit (pkgs.stdenv) hostPlatform;
 in
 {
   # FIXME: fails on aarch64-darwin
   # https://github.com/NixOS/nixpkgs/issues/175875
   # https://github.com/pyca/pyopenssl/issues/873
-  home.packages = lib.mkIf (targetPlatform.system != aarch64-darwin) (with pkgs; [
+  home.packages = lib.mkIf (hostPlatform.system != "aarch64-darwin") (with pkgs; [
     yubikey-manager
     yubikey-personalization
   ]);

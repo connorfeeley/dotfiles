@@ -52,20 +52,25 @@ function color::print() {
 #=====================================
 function dotfiles::clean-ds-stores() {
     local TARGET="${1:-$PWD}"
-    local FILE_LIST="$(fd --no-ignore --hidden --case-sensitive '.DS_Store' "${TARGET}")"
+    local -a FILE_LIST
+    FILE_LIST=( ${(f)"$(fd --no-ignore --hidden --case-sensitive '.DS_Store' "${TARGET}")"} )
+
+    if (( ${#FILE_LIST[@]} == 0 )); then
+        echo "No .DS_Store files found under '${TARGET}'."
+        return 0
+    fi
 
     # 'rm' on Linux, 'trash' on MacOS
-    local RM_TOOL="rm"
-    # [[ "$(uname)" == "Darwin" ]] && RM_TOOL="trash -v"
-    [[ "$(uname)" == "Darwin" ]] && RM_TOOL="trash -v"
+    local -a RM_TOOL=(rm)
+    [[ "$(uname)" == "Darwin" ]] && RM_TOOL=(trash -v)
 
     echo "Files to remove:"
-    echo "${FILE_LIST}"
+    printf '%s\n' "${FILE_LIST[@]}"
     read -k 1 "?Are you sure? (Y/n) "
     echo
     if [[ "${REPLY}" =~ "^[Yy]$" ]]; then
-        echo "Removing files with '${RM_TOOL}'"
-        "${RM_TOOL}" < "${FILE_LIST}"
+        echo "Removing files with '${RM_TOOL[*]}'"
+        "${RM_TOOL[@]}" "${FILE_LIST[@]}"
     else
         echo "Replied (${REPLY}), aborting."
     fi

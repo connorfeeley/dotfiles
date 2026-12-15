@@ -7,29 +7,24 @@
   programs.nushell = {
     enable = true;
     configFile.text = ''
-      let-env config = {
-        rm_always_trash: true
-        completion_algorithm: fuzzy
+      $env.config = {
+        rm: { always_trash: true }
+        completions: { algorithm: "fuzzy" }
         show_banner: true
 
-        filesize_metric: true
-        table_mode: rounded
-        use_ls_colors: true
+        filesize: { unit: "metric" }
+        table: { mode: "rounded" }
+        ls: { use_ls_colors: true }
 
-        hooks : {
-          pre_prompt: [{
-            code: "
-              let direnv = (direnv export json | from json)
-              let direnv = if ($direnv | length) == 1 { $direnv } else { {} }
-              $direnv | load-env
-            "
+        hooks: {
+          pre_prompt: [{ ||
+            if (which direnv | is-empty) { return }
+            direnv export json | from json | default {} | load-env
           }]
         }
       }
     '';
   };
-
-  programs.keychain.enableNushellIntegration = true;
 }
   ;
 }

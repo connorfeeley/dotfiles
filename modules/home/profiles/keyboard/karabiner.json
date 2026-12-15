@@ -47,6 +47,18 @@
                                 "type": "basic"
                             },
                             {
+                                "conditions": [
+                                    {
+                                        "bundle_identifiers": [
+                                            "^org\\.vim\\.",
+                                            "^org\\.gnu\\.Emacs",
+                                            "^co\\.zeit\\.hyper",
+                                            "^com.googlecode.iterm2",
+                                            "^net.kovidgoyal.kitty"
+                                        ],
+                                        "type": "frontmost_application_unless"
+                                    }
+                                ],
                                 "from": {
                                     "key_code": "n",
                                     "modifiers": { "mandatory": ["control"] }

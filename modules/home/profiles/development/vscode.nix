@@ -42,7 +42,7 @@ let
 
       # Markdown
       yzhang.markdown-all-in-one
-    ] ++ lib.optionals (pkgs.stdenv.isLinux && pkgs.stdenv.isx86_64) [
+    ] ++ lib.optionals (pkgs.stdenv.isLinux && pkgs.stdenv.hostPlatform.isx86_64) [
       ms-python.python
       ms-vscode.cpptools
     ] ++ pkgs.vscode-utils.extensionsFromVscodeMarketplace [
@@ -102,19 +102,12 @@ let
         sha256 = "sha256-+WfgVMSFncYg/EeaEFXPxomummTqVsyRPEw6wIura84=";
       }
     ];
-
-  # With extension-specific dependencies, to be added to the FHS environment
-  vscodeFhs = pkgs.vscode.fhsWithPackages
-    (ps: with ps; [ rustup zlib openssl.dev pkg-config ]);
 in
 {
   programs.vscode = {
     enable = true;
     # HM 26.05: programs.vscode.extensions -> programs.vscode.profiles.default.extensions
     profiles.default.extensions = extensions;
-
-    # Add extension-specific dependencies needed for rust lang server and rust-analyzer extension
-    package = lib.mkIf false vscodeFhs;
   };
 }
   ;

@@ -2,16 +2,11 @@
 {
   flake.modules.homeManager."profiles/shells/fish" = { config, lib, pkgs, ... }:
 let
-  inherit (builtins) map;
-  inherit (config.lib.fish) mkPlugin;
-
   shellAbbrs = import ../_derivations/abbrs.nix;
   shellAliases = import ../_derivations/aliases.nix;
 in
 {
   imports = [ ../_derivations/common.nix ];
-
-  home.packages = with pkgs; [ fishPlugins.done fishPlugins.forgit ];
 
   programs.starship.enableFishIntegration = false;
 
@@ -19,6 +14,11 @@ in
     inherit shellAbbrs shellAliases;
 
     enable = true;
+
+    plugins = [
+      { name = "done"; inherit (pkgs.fishPlugins.done) src; }
+      { name = "forgit"; inherit (pkgs.fishPlugins.forgit) src; }
+    ];
 
     functions = {
       __fish_command_not_found_handler = {

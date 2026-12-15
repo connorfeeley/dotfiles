@@ -35,10 +35,10 @@ let
 
   # Script to trigger the GPG password prompt.
   unlock-gpg = pkgs.writeShellScriptBin "unlock-gpg" ''
+    trap 'stty echo' EXIT
     echo "Enter password for GPG key:"
     stty -echo
     gpg --pinentry-mode loopback --decrypt ${encryptedFile}
-    stty echo
   '';
 in
 {

@@ -14,9 +14,9 @@ let
   git-gpg-privacy = with pkgs;
     writeShellScriptBin "git-gpg-privacy" ''
       # Epoch for today at 00:00:00
-      EPOCH_TODAY="$(date --date=$(date --iso-8601=date) +'%s')"
+      EPOCH_TODAY="$(${coreutils}/bin/date --date="$(${coreutils}/bin/date --iso-8601=date)" +'%s')"
 
-      ${gnupg}/bin/gpg2 --faked-system-time "$EPOCH_TODAY!" $@
+      exec ${gnupg}/bin/gpg2 --faked-system-time "$EPOCH_TODAY!" "$@"
     '';
 
   gitAliases = {
@@ -216,7 +216,7 @@ in
       ".envrc"
     ];
 
-    attributes = [ ",*.org   diff=org" ]; # org-mode diffing
+    attributes = [ "*.org   diff=org" ]; # org-mode diffing
 
     settings = lib.mkMerge [{
       alias = gitAliases;
@@ -323,7 +323,7 @@ in
       (lib.mkIf pkgs.stdenv.isDarwin {
         # Not supported on NixOS
         core.fsmonitor = true;
-        fsmonitor.socketDir = "${configDir}/fsmonitor";
+        fsmonitor.socketDir = "${config.xdg.cacheHome}/git/fsmonitor";
       })];
   };
 

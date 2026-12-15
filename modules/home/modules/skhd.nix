@@ -63,19 +63,21 @@ in
 
       xdg.configFile."skhd/skhdrc" = {
         source =
-          if cfg.configPath != null then cfg.configPath else cfg.keybindings;
+          if cfg.configPath != null then cfg.configPath else pkgs.writeText "skhdrc" cfg.keybindings;
         onChange = "${cfg.package}/bin/skhd -r";
       };
 
       launchd.agents.skhd = {
         enable = lib.mkDefault true;
-        # path = [ config.environment.systemPath ];
         config = {
           ProgramArguments = [
             "${cfg.package}/bin/skhd"
             "-c"
             "${config.xdg.configHome}/skhd/skhdrc"
           ];
+          EnvironmentVariables = {
+            PATH = "/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+          };
           KeepAlive = true;
           ProcessType = "Interactive";
 

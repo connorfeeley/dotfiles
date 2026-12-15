@@ -18,22 +18,18 @@ let
 
     # Reboot after FileVault unlock
     reboot = "sudo fdesetup authrestart -user cfeeley -verbose";
+
+    # Flush DNS cache
+    flushdns = "dscacheutil -flushcache";
   } else { });
 
   # Flag to enable zprof
   enableZprof = false;
-
-  # This is marked as unfree, and even though
-  github-copilot-cli = pkgs.github-copilot-cli.overrideAttrs (oldAttrs: {
-    license.free = true;
-  });
-
-  enableGitHubCopilot = false;
 in
 {
   imports = [ ../_derivations/common.nix ];
 
-  home.packages = [ pkgs.zsh pkgs.pure-prompt ] ++ lib.optional enableGitHubCopilot github-copilot-cli;
+  home.packages = [ pkgs.zsh ];
 
   # Must be disabled for emacs-vterm integration to work.
   # Integration is handled manually in zsh.initExtra.
@@ -86,10 +82,6 @@ in
         {
           name = "zdharma-continuum/fast-syntax-highlighting";
           tags = [ "defer:2" ];
-        }
-        {
-          name = "zsh-users/zsh-history-substring-search";
-          tags = [ "defer:3" ];
         }
 
         { name = "zsh-users/zsh-autosuggestions"; }
@@ -156,14 +148,8 @@ in
           PURE_PROMPT_SYMBOL="λ"
           # prompt pure
         '';
-        github-copilot-cli-config = lib.optionalString enableGitHubCopilot  ''
-          ### GitHub Copilot CLI
-          eval "$(${github-copilot-cli}/bin/github-copilot-cli alias -- "$0")"
-          '';
         zsh-notify-config = ''
           ### zsh-notify config
-          zstyle ':notify:*' error-title "Command failed"
-          zstyle ':notify:*' success-title "Command finished"
           zstyle ':notify:*' error-title "Command failed (in #{time_elapsed} seconds)"
           zstyle ':notify:*' success-title "Command finished (in #{time_elapsed} seconds)"
           zstyle ':notify:*' command-complete-timeout 15
@@ -208,8 +194,6 @@ in
         source ${configDir + "/functions.zsh"}
         source ${configDir + "/options.zsh"}
 
-        ${github-copilot-cli-config}
-
         ${zsh-notify-config}
       '')
     ];
@@ -217,26 +201,16 @@ in
     sessionVariables = {
       ZSH_CACHE = "${config.xdg.cacheHome}/zsh";
       ZSH_DATA = "${config.xdg.dataHome}/zsh";
-
-      # Needed for xwidgets in emacs
+    } // lib.optionalAttrs (!isDarwin) {
+      # Needed for xwidgets in emacs on Linux
       WEBKIT_FORCE_SANDBOX = 0;
       WEBKIT_DISABLE_COMPOSITING_MODE = 1;
-
-      # zsh-autosuggestions config
-      # ZSH_AUTOSUGGEST_STRATEGY = [ "history" "completion" ];
-
-      # Hundredths of a second to wait for escape sequence (?)
-      # KEYTIMEOUT = 40;
     };
 
-    # Don't source /etc/zprofile and /etc/zshrc
     # This is the end of $ZDOTDIR/.zshenv
     envExtra = ''
       # DEBUG: print an informational message announcing the name of each file loaded
       # set -o SOURCE_TRACE
-
-      # Don't source global RC files
-      setopt no_global_rcs
     '';
   };
 }

@@ -1,10 +1,10 @@
 { ... }:
 {
-  flake.modules.homeManager."profiles/development/tools" = { inputs', config, pkgs, ... }:
+  flake.modules.homeManager."profiles/development/tools" = { inputs', lib, pkgs, ... }:
 let
   toTOML = (pkgs.formats.toml { }).generate;
 
-  inherit (pkgs.stdenv) isLinux isDarwin isAarch64;
+  inherit (pkgs.stdenv) isLinux isAarch64;
 in
 {
   development.nix.enable = true;
@@ -38,8 +38,6 @@ in
     pastel # <- A command-line tool to generate, analyze, convert and manipulate colors
     hexyl # <- a command-line hex viewer
     glow # <- a markdown cli renderer (by charmbracelet)
-    patchelf # <- modify the dynamic linker and RPATH of ELF executables
-    fakeroot # <- Run a command in an environment faking root privileges for file manipulation
     poetry # <- sanest python package manager
     remake # <- GNU Make with comprehensible tracing and a debugger
     # config.nur.repos.foolnotion.cmake-init
@@ -50,14 +48,12 @@ in
     terraformer # <- CLI tool to generate terraform files from existing infrastructure (reverse Terraform)
 
     ## === Nix Utilities ===
-    nixos-rebuild
     inputs'.nvfetcher.packages.default # <- Generate nix sources expression for the latest version of packages
     nix-init # <- Generate Nix packages from URLs with hash prefetching, dependency inference, license detection, and more
     nix-template # <- Make creating nix expressions easy
     nix-diff # <- Explain why two Nix derivations differ
     nvd # <- Nix/NixOS package version diff tool
     nix-tree # <- Interactively browse dependency graphs of Nix derivations.
-    nixos-option # <- Search nixos options
     nix-prefetch # <- Prefetch any fetcher function call
     nix-prefetch-git # <- Prefetch git repositories
     nurl # <- Generate  URL
@@ -80,10 +76,13 @@ in
     yamllint
     statix
     deadnix
-    nixpkgs-fmt
     alejandra
     treefmt
   ] ++ (lib.optionals isLinux [
+    patchelf # <- modify the dynamic linker and RPATH of ELF executables
+    fakeroot # <- Run a command in an environment faking root privileges for file manipulation
+    nixos-rebuild
+    nixos-option # <- Search nixos options
     # nixpkgs-update # <- swiss-army knife for updating nix packages
     # kgraphviewer removed from nixpkgs 26.05 (outdated KF5 deps)
     strace # <- trace system calls and signals
@@ -91,8 +90,6 @@ in
   ]) ++ (lib.optionals (isLinux && !isAarch64) [
     mbuffer # tool for buffering data streams
     # postman # <- GNU Make with comprehensible tracing and a debugger
-  ]) ++ (lib.optionals isDarwin [
-    lorri
   ]);
 
   fonts.fontconfig.enable = true;

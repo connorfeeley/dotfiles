@@ -53,12 +53,14 @@ in
     };
   };
 
-  config = {
-    home.packages = mkIf cfg.enable [ cfg.package ];
+  config = mkIf cfg.enable {
+    home.packages = [ cfg.package ];
 
     programs.bash.initExtra = mkIf cfg.enableBashIntegration (shellInit "bash");
 
-    programs.zsh.initContent = mkIf cfg.enableZshIntegration (lib.mkBefore (shellInit "zsh"));
+    programs.zsh.initContent = mkIf cfg.enableZshIntegration ''
+      [[ "$TERM_PROGRAM" == "iTerm.app" ]] && ${shellInit "zsh"}
+    '';
 
     programs.fish.shellInit = mkIf cfg.enableFishIntegration (shellInit "fish");
   };

@@ -149,14 +149,14 @@ in
       highlight_megabytes = 1;
       highlight_threads = 1;
     } // (with config.lib.htop;
-      leftMeters [ (bar "AllCPUs2") (bar "Memory") (bar "Swap") (text "Zram") ])
+      leftMeters ([ (bar "AllCPUs2") (bar "Memory") (bar "Swap") ]
+        ++ lib.optional pkgs.stdenv.isLinux (text "Zram")))
     // (with config.lib.htop;
-      rightMeters [
+      rightMeters ([
         (text "Tasks")
         (text "LoadAverage")
         (text "Uptime")
-        (text "Systemd")
-      ]);
+      ] ++ lib.optional pkgs.stdenv.isLinux (text "Systemd")));
   };
 
   home.enableDebugInfo = true;
@@ -168,10 +168,8 @@ in
     json.enable = true;
   };
 
-  home.extraOutputsToInstall = [ "/share/zsh" ];
-
   home.sessionVariables = {
-    DOTFILES_DIR = "$XDG_CONFIG_HOME/dotfiles";
+    DOTFILES_DIR = "$HOME/.config/dotfiles";
 
     Z_DATA = "$XDG_DATA_HOME/z";
     Z_OWNER = username;
@@ -199,7 +197,7 @@ in
 
   home.stateVersion = lib.mkDefault "22.05";
 
-  systemd.user.startServices = true;
+  systemd.user.startServices = lib.mkIf pkgs.stdenv.isLinux "sd-switch";
 
   home.sessionPath = [ "$XDG_BIN_HOME" ];
 }

@@ -93,6 +93,7 @@ in
       "10.*.*.*" = {
         KexAlgorithms = "+diffie-hellman-group1-sha1";
         HostKeyAlgorithms = "+ssh-rsa";
+        PubkeyAcceptedAlgorithms = "+ssh-rsa";
       };
 
       ### Defaults (replaces old enableDefaultConfig + matchBlocks."*")
@@ -111,14 +112,11 @@ in
         ForwardX11Trusted = false;
 
         AddKeysToAgent = "yes";
-        ChallengeResponseAuthentication = "no";
+        KbdInteractiveAuthentication = "no";
         PasswordAuthentication = "yes";
         StrictHostKeyChecking = "ask";
         VerifyHostKeyDNS = "yes";
         VisualHostKey = "yes";
-        PubkeyAcceptedKeyTypes = "+ssh-rsa";
-        KexAlgorithms = "+diffie-hellman-group1-sha1";
-        HostKeyAlgorithms = "+ssh-rsa";
         Port = "22";
 
         # Use 'throughput' QoS setting for non-interactive sessions

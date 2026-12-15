@@ -10,7 +10,7 @@
 
 [[ -z $DOTFILES_DIR ]] && {
   echo 'DOTFILES_DIR not defined!' 1>&2
-  return 1
+  exit 1
 }
 
 # shellcheck disable=SC1091

@@ -68,7 +68,7 @@ let
     "browser.urlbar.suggest.calculator" = true;
     "browser.urlbar.suggest.history" = true;
 
-    "devtools.theme" = config.colorscheme.kind;
+    "devtools.theme" = config.colorscheme.variant;
 
     "extensions.pocket.enabled" = false;
 
@@ -175,7 +175,7 @@ in
         })).override {
           cfg = {
             # Gnome shell native connector
-            enableGnomeExtensions = moduleArgs.osConfig.services.gnome.gnome-browser-connector.enable;
+            enableGnomeExtensions = moduleArgs.osConfig.services.gnome.gnome-browser-connector.enable or false;
           };
         });
 
@@ -206,7 +206,6 @@ in
         bitwarden
         consent-o-matic
         sponsorblock
-        sidebery
         vimium
 
         auto-tab-discard

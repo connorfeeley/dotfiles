@@ -5,8 +5,6 @@ let
   inherit (pkgs.stdenv) hostPlatform;
   inherit (pkgs.stdenv.hostPlatform) isLinux isDarwin isAarch64;
   inherit (config.xdg) configHome;
-  inherit (config.lib.dag) entryAfter;
-  inherit (config.lib.file) mkOutOfStoreSymlink;
 
   emacsPackage =
     let
@@ -117,12 +115,9 @@ let
       ];
     });
 
-  doomRepoUrl = "https://github.com/doomemacs/doomemacs";
-  doomRepoRev = "e96624926d724aff98e862221422cd7124a99c19";
-
   emacsDir = "${configHome}/emacs";
 
-  e-wrapper = pkgs.writeShellScriptBin "e" (builtins.readFile "${config.lib.dotfiles.srcPath}/config/emacs/e");
+  e-wrapper = pkgs.writeShellScriptBin "e" (builtins.readFile (config.lib.dotfiles.srcPath + "/config/emacs/e"));
 
   doom-corfu = pkgs.fetchgit {
     url = "https://git.sr.ht/~gagbo/doom-config";
@@ -133,8 +128,8 @@ let
     sparseCheckout = [ "modules/completion/corfu" ];
   };
 
-  llvmPackages = pkgs.llvmPackages;
-  clang-tools = llvmPackages.clang-tools;
+  inherit (pkgs) llvmPackages;
+  inherit (llvmPackages) clang-tools;
 in
 lib.mkMerge [
   {
@@ -159,7 +154,7 @@ lib.mkMerge [
 
     home.sessionPath = [ "${configHome}/emacs/bin" ];
 
-    xdg.configFile."doom/modules/completion/corfu".source = mkOutOfStoreSymlink "${doom-corfu}/modules/completion/corfu";
+    xdg.configFile."doom/modules/completion/corfu".source = "${doom-corfu}/modules/completion/corfu";
 
     # Install Doom imperatively to make use of its CLI.
     # While <github:nix-community/nix-doom-emacs> exists, it is not recommended
@@ -274,10 +269,6 @@ lib.mkMerge [
         # :tools magit
         delta
 
-        # :tools pdf
-        # Use with (package! pdf-tools :built-in 'prefer)
-        emacsPackage.pkgs.pdf-tools
-
         # Treemacs
         python3
 
@@ -295,7 +286,7 @@ lib.mkMerge [
 
         # :checkers spell
         (aspellWithDicts (ds: with ds; [ en en-computers en-science ]))
-        (hunspellWithDicts (with hunspellDicts; [ hunspellDicts.en-ca-large ]))
+        (hunspell.withDicts (ds: [ ds.en_CA-large ]))
         languagetool
 
         # :tools lookup
@@ -322,9 +313,6 @@ lib.mkMerge [
         # unified-language-server # removed from nixpkgs 26.05
         #: python
         pyright
-        #: C++
-        clang-tools
-        # bear
         #: toml
         taplo
         #: web-mode

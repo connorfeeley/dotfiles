@@ -63,12 +63,12 @@ function e () {
     fi
 
     for FILE in "${FILES[@]}"; do
-        FILE=$(readlink -m "${FILE}") # Absolute file path
+        FILE=$(realpath -m "${FILE}" 2>/dev/null || python3 -c 'import os,sys; print(os.path.abspath(sys.argv[1]))' "${FILE}") # Absolute file path
         if [[ -p /dev/stdout || "$EMACSOPT" || "$TMP" ]];then
             emacsclient -q ${EMACSOPT} "$FILE" ;
         else
             if [[ $SSH_CONNECTION ]]; then
-                emacsclient -q -e "(find-file-other-window \"/ssh:${ssh_hostname}:$FILE\")";
+                emacsclient -q -e "(find-file-other-window \"/ssh:$(hostname):$FILE\")";
             else
                 emacsclient -q -e "(find-file-other-window \"$FILE\")";
             fi
