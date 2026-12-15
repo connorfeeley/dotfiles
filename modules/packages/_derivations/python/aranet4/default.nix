@@ -23,6 +23,6 @@ python3.pkgs.buildPythonApplication rec {
       "https://github.com/Anrijs/Aranet4-Python/archive/refs/tags/v2.1.3.tar.gz";
     license = licenses.mit;
     platforms = lib.platforms.linux;
-    maintainers = with maintainers; [ cfeeley ];
+    maintainers = [ ];
   };
 }

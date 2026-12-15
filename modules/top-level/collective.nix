@@ -7,10 +7,6 @@
   config = {
     flake = {
       flake-lib = import ../../lib { lib = inputs.nixpkgs.lib; };
-
-      specialArgs = {
-        rosettaPkgs = import inputs.nixpkgs { system = "x86_64-darwin"; };
-      };
     };
   };
 }

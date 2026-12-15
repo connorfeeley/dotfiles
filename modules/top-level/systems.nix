@@ -4,8 +4,11 @@
 
 { inputs, ... }:
 {
-  systems = inputs.nixpkgs.lib.systems.flakeExposed;
-  debug = true;
+  systems = [
+    "aarch64-darwin"
+    "x86_64-linux"
+    "aarch64-linux"
+  ];
   imports = [
     inputs.flake-parts.flakeModules.easyOverlay
     inputs.devshell.flakeModule

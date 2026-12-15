@@ -18,6 +18,6 @@ stdenv.mkDerivation {
     homepage = "https://acme.com/software/xantfarm";
     license = licenses.bsd2;
     platforms = platforms.linux;
-    maintainers = [ maintainers.cfeeley ];
+    maintainers = [ ];
   };
 }

@@ -121,7 +121,7 @@ stdenv.mkDerivation rec {
     homepage = "https://github.com/input-leap/input-leap";
     downloadPage = "https://github.com/input-leap/input-leap/releases";
     license = lib.licenses.gpl2;
-    maintainers = [ lib.maintainers.phryneas lib.maintainers.cfeeley ];
+    maintainers = [ lib.maintainers.phryneas ];
     platforms = lib.platforms.linux ++ lib.platforms.darwin;
     mainProgram = "input-leap";
   };

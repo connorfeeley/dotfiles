@@ -4,24 +4,9 @@
 {
   self,
   lib,
-  config,
   inputs,
-  flake-parts-lib,
-  moduleWithSystem,
-  withSystem,
   ...
 }: let
-  inherit
-    (flake-parts-lib)
-    mkPerSystemOption
-    ;
-  inherit
-    (lib)
-    mkOption
-    mkPackageOption
-    types
-    ;
-
   # FIXME: split this to shared/nixos/darwin-specific
   overlays = [
     inputs.agenix.overlays.default
@@ -48,40 +33,32 @@
     packagesOverlay
   ];
 
-  packagesOverlay = final: prev: let
-    packagesFrom = inputAttr: inputAttr.packages.${final.system};
-    legacyPackagesFrom = inputAttr: inputAttr.legacyPackages.${final.system};
+  packagesOverlay = _final: prev: let
+    inherit (prev.stdenv.hostPlatform) system;
+    packagesFrom = inputAttr: inputAttr.packages.${system};
+    legacyPackagesFrom = inputAttr: inputAttr.legacyPackages.${system};
   in {
-    inherit (packagesFrom self.packages) emacs-plus;
     inherit (packagesFrom inputs.devenv) devenv;
     inherit (packagesFrom inputs.deploy) deploy-rs;
     inherit (packagesFrom inputs.deploy-flake) deploy-flake;
     inherit (packagesFrom inputs.nix-nil) nil;
-    inherit (packagesFrom inputs.nix-alien) nix-alien nix-index-update;
-    inherit (packagesFrom inputs.nix-autobahn) nix-autobahn;
     inherit (packagesFrom inputs.mmdoc) mmdoc;
-    inherit (packagesFrom inputs.nixpkgs-update) nixpkgs-update nixpkgs-update-doc;
     inherit (packagesFrom inputs.nix-search-cli) nix-search;
     inherit (packagesFrom inputs.nixd) nixd;
     inherit (packagesFrom inputs.xmonad-config) xmonad-config;
     inherit (packagesFrom inputs.attic) attic attic-server attic-client; # Using this instead of overlay for darwin compatibility
 
-    nix-init = inputs.nix-init.packages.${final.system}.default;
-    emacsGitDarwin = inputs.darwin-emacs.packages.${final.system}.default;
+    nix-init = inputs.nix-init.packages.${system}.default;
 
     inherit
       (legacyPackagesFrom inputs.nixos-unstable)
-      # docker_24
       docker-compose
       nix-du
       nixfmt
       ;
-    # docker = final.docker_24;
 
-    # Not in nixpkgs-23.11-darwin cache
     inherit
       (legacyPackagesFrom inputs.nixos-stable)
-      chromium
       element-desktop
       # nurpkgs overlay pins an old input-leap that still uses
       # darwin.apple_sdk.frameworks.* (removed in nixpkgs 26.05).
@@ -97,7 +74,7 @@
 
     kitty =
       if prev.stdenv.isDarwin
-      then (prev.kitty.overrideAttrs (oldAttrs: {
+      then (prev.kitty.overrideAttrs (_oldAttrs: {
         doCheck = false;
       }))
       else prev.kitty;
@@ -111,37 +88,46 @@
     # nixpkgs 26.05. Several inputs (nix-xilinx, etc.) still reference the
     # old name; alias it back until they're updated.
     buildFHSUserEnvBubblewrap = prev.buildFHSEnvBubblewrap;
+  }
+  // lib.optionalAttrs prev.stdenv.isDarwin {
+    inherit (self.packages.${system}) emacs-plus;
+    emacsGitDarwin = inputs.darwin-emacs.packages.${system}.emacs-unstable;
+  }
+  // lib.optionalAttrs prev.stdenv.isLinux {
+    inherit (packagesFrom inputs.nix-alien) nix-alien nix-index-update;
+    inherit (packagesFrom inputs.nix-autobahn) nix-autobahn;
+    inherit (packagesFrom inputs.nixpkgs-update) nixpkgs-update nixpkgs-update-doc;
+    inherit (legacyPackagesFrom inputs.nixos-stable) chromium;
 
     # Disable gnome keyring ssh-agent - breaks GPG agent SSH integration by setting SSH_AUTH_SOCK.
-    # nixpkgs 26.05 removed the legacy `overrideScope'` in favor of `overrideScope`.
-    gnome = prev.gnome.overrideScope (gfinal: gprev: {
-      gnome-keyring = gprev.gnome-keyring.overrideAttrs (oldAttrs: {
-        configureFlags =
-          oldAttrs.configureFlags
-          or []
-          ++ [
-            "--disable-ssh-agent"
-          ];
-      });
+    gnome-keyring = prev.gnome-keyring.overrideAttrs (oldAttrs: {
+      configureFlags =
+        oldAttrs.configureFlags
+        or []
+        ++ [
+          "--disable-ssh-agent"
+        ];
     });
+  };
+  nixpkgsConfig = {
+    allowUnfree = true;
+    allowUnsupportedSystem = true;
+
+    permittedInsecurePackages = [
+      "nodejs-16.20.2"
+      "nix-2.15.3"
+      "docker-24.0.9"
+    ];
   };
 in {
   config = {
     flake.overlays.packagesOverlay = packagesOverlay;
     flake.pkgsets = {
+      inherit overlays;
+      config = nixpkgsConfig;
       pkgs' = system: (import inputs.nixpkgs {
         inherit system overlays;
-        config = {
-          nixpkgs.config.allowUnfree = true;
-          allowUnfree = true;
-          allowUnsupportedSystem = true;
-
-          permittedInsecurePackages = [
-            "nodejs-16.20.2"
-            "nix-2.15.3"
-            "docker-24.0.9"
-          ];
-        };
+        config = nixpkgsConfig;
       });
     };
 

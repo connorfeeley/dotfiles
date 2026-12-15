@@ -24,7 +24,7 @@ stdenv.mkDerivation rec {
     description = "";
     homepage = "https://macports.org";
     license = lib.licenses.bsd3;
-    maintainers = [ lib.maintainers.cfeeley ];
+    maintainers = [ ];
     platforms = lib.platforms.darwin;
   };
 }

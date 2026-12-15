@@ -85,4 +85,8 @@ emacs-unstable.overrideAttrs (o: {
   postInstall = o.postInstall + ''
     ln -snf $out/lib/emacs/${o.version}/native-lisp $out/Applications/Emacs.app/Contents/native-lisp
   '';
+
+  meta = (o.meta or { }) // {
+    platforms = lib.platforms.darwin;
+  };
 })

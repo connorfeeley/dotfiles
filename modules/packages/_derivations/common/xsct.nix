@@ -107,7 +107,7 @@ let
         "https://www.xilinx.com/htmldocs/xilinx2019_1/SDK_Doc/xsct/intro/xsct_introduction.html";
       description = "Xilinx Software Command-Line Tools";
       license = licenses.unfree;
-      maintainers = [ maintainers.cfeeley ];
+      maintainers = [ ];
       platforms = platforms.linux;
     };
   };

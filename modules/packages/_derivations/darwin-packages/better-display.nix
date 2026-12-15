@@ -13,6 +13,6 @@ installApplication {
     description = "Unlock your displays on your Mac";
     platforms = lib.platforms.darwin;
     homepage = "https://github.com/waydabber/BetterDisplay";
-    maintainers = [ lib.maintainers.cfeeley ];
+    maintainers = [ ];
   };
 }

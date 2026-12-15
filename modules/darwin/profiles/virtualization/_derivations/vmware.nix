@@ -11,6 +11,6 @@ installApplication {
   meta = {
     description = "VMware Fusion";
     platforms = lib.platforms.darwin;
-    maintainers = [ lib.maintainers.cfeeley ];
+    maintainers = [ ];
   };
 }

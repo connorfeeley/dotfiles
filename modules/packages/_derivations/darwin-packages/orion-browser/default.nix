@@ -84,6 +84,6 @@ stdenv.mkDerivation rec {
     platforms = lib.platforms.darwin;
     homepage = "https://browser.kagi.com";
     license = lib.licenses.unfree;
-    maintainers = [ lib.maintainers.cfeeley ];
+    maintainers = [ ];
   };
 }

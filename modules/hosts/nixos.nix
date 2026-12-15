@@ -2,16 +2,9 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-{ self, config, lib, inputs, flake-parts-lib, moduleWithSystem, withSystem, ... }:
+{ self, config, inputs, moduleWithSystem, withSystem, ... }:
 
 let
-  inherit (flake-parts-lib)
-    mkPerSystemOption;
-  inherit (lib)
-    mkOption
-    mkPackageOption
-    types;
-
   inherit (config.flake.modules) generic nixos;
   thirdPartyHomeManager = config.flake.modules.nixos."third-party/home-manager";
 in
@@ -26,21 +19,14 @@ in
           inputs.nixpkgs.lib.nixosSystem {
             # system is not needed with freshly generated hardware-configuration.nix
             # system = "x86_64-linux";  # or set nixpkgs.hostPlatform in a module.
-            specialArgs = rec {
+            specialArgs = {
               inherit self' self inputs' inputs;
-              pkgs = self.pkgsets.pkgs' "x86_64-linux";
               primaryUser.authorizedKeys = import ../../secrets/authorized-keys.nix;
-
-              # flake-lib = import ../../lib {
-              #   inherit collective;
-              #   lib = pkgs.lib;
-              # };
             };
             modules = [
               inputs.agenix.nixosModules.age
               thirdPartyHomeManager
-              inputs.nur.modules.nixos.default
-              inputs.nixos-vscode-server.nixosModules.default
+              (import "${inputs.nixos-vscode-server}/modules/vscode-server")
               inputs.nurpkgs.nixosModules.mellanox
 
               nixos."profiles/core"
@@ -50,21 +36,16 @@ in
               # collective.profiles.nixos.pulseaudio
               # collective.profiles.nixos.virtualization.nixos-vm-host
               generic."profiles/core"
+              generic."modules/hm-shared-modules"
 
               nixosModules.workstation
               ({ ... }: {
                 nixpkgs.hostPlatform = system;
-                nixpkgs.config.allowUnfree = true;
-                home-manager.extraSpecialArgs = rec {
+                nixpkgs.overlays = self.pkgsets.overlays;
+                nixpkgs.config = self.pkgsets.config;
+                home-manager.extraSpecialArgs = {
                   inherit self self' inputs';
-
-                  pkgs = self.pkgsets.pkgs' system;
-
                   flake-lib = self.flake-lib;
-
-                  imports = [
-                    self.inputs.nur.modules.homeManager.default
-                  ];
                 };
               })
             ]
@@ -119,37 +100,27 @@ in
           inputs.nixpkgs.lib.nixosSystem {
             # system is not needed with freshly generated hardware-configuration.nix
             # system = "x86_64-linux";  # or set nixpkgs.hostPlatform in a module.
-            specialArgs = rec {
+            specialArgs = {
               inherit self' self inputs' inputs;
-              pkgs = self.pkgsets.pkgs' "x86_64-linux";
               primaryUser.authorizedKeys = import ../../secrets/authorized-keys.nix;
-
-              # flake-lib = import ../../lib {
-              #   inherit collective;
-              #   lib = pkgs.lib;
-              # };
             };
             modules = [
               generic."modules/dotfiles/guardian"
               thirdPartyHomeManager
+              generic."modules/hm-shared-modules"
               generic."modules/fup-options"
               nixos."profiles/core"
               generic."profiles/core"
+              generic."profiles/secrets"
 
               nixos."machines/h8tsner"
               ({ ... }: {
                 nixpkgs.hostPlatform = system;
-                nixpkgs.config.allowUnfree = true;
-                home-manager.extraSpecialArgs = rec {
+                nixpkgs.overlays = self.pkgsets.overlays;
+                nixpkgs.config = self.pkgsets.config;
+                home-manager.extraSpecialArgs = {
                   inherit self self' inputs';
-
-                  pkgs = self.pkgsets.pkgs' system;
-
                   flake-lib = self.flake-lib;
-
-                  imports = [
-                    self.inputs.nur.modules.homeManager.default
-                  ];
                 };
               })
             ];
@@ -160,9 +131,8 @@ in
             system = "x86_64-linux";
           in
           inputs.nixpkgs.lib.nixosSystem {
-            specialArgs = rec {
+            specialArgs = {
               inherit self' self inputs' inputs;
-              pkgs = self.pkgsets.pkgs' "x86_64-linux";
               primaryUser.authorizedKeys = import ../../secrets/authorized-keys.nix;
             };
             modules = [
@@ -171,9 +141,11 @@ in
               nixos."modules/cache"
               inputs.agenix.nixosModules.age
               thirdPartyHomeManager
+              generic."modules/hm-shared-modules"
               generic."modules/fup-options"
               nixos."profiles/core"
               generic."profiles/core"
+              generic."profiles/secrets"
               generic."profiles/networking/tailscale"
               nixos."profiles/builder"
               nixos."modules/substituter"
@@ -181,17 +153,11 @@ in
               nixos."machines/proxmox-builder"
               ({ ... }: {
                 nixpkgs.hostPlatform = system;
-                nixpkgs.config.allowUnfree = true;
-                home-manager.extraSpecialArgs = rec {
+                nixpkgs.overlays = self.pkgsets.overlays;
+                nixpkgs.config = self.pkgsets.config;
+                home-manager.extraSpecialArgs = {
                   inherit self self' inputs';
-
-                  pkgs = self.pkgsets.pkgs' system;
-
                   flake-lib = self.flake-lib;
-
-                  imports = [
-                    self.inputs.nur.modules.homeManager.default
-                  ];
                 };
               })
             ];
@@ -200,12 +166,9 @@ in
 
       nixosModules.workstation =
         (moduleWithSystem (
-          perSystem@{ system, config, inputs, pkgs, lib, self }:
+          _perSystem:
           { ... }:
           {
-            nixpkgs.config.allowUnfree = true;
-            nixpkgs.config.cudaSupport = true;
-
             imports = [
               generic."lib/system"
 
@@ -228,37 +191,11 @@ in
           }
         ));
 
-      nixosModules.media-dl =
-        (moduleWithSystem (
-          perSystem@{ system, config, inputs, pkgs, lib, self }:
-          { ... }:
-          {
-            nixpkgs.config.allowUnfree = true;
-            imports = [
-              generic."lib/system"
-
-              generic."profiles/secrets"
-              ../nixos/modules/_derivations/media-dl.nix
-
-              ({ config, ... }:
-                let inherit (config.lib.dotfiles.secrets) secretsDir secretsGroup;
-                in {
-                  age.secrets = {
-                    openvpn-auth-file = {
-                      file = "${secretsDir}/openvpn-auth-file.txt.age";
-                      group = secretsGroup;
-                    };
-                  };
-                })
-            ];
-          }
-        ));
     };
-    perSystem = { system, collective, ... }:
+    perSystem = { system, ... }:
       {
         _module.args = {
           flake-lib = import ../../lib {
-            inherit collective;
             lib = (self.pkgsets.pkgs' system).lib;
           };
         };

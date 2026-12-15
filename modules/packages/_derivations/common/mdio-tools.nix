@@ -19,7 +19,7 @@ let
         homepage = "https://github.com/wkz/mdio-tools";
         license = licenses.gpl2;
         platforms = platforms.linux;
-        maintainers = [ maintainers.cfeeley ];
+        maintainers = [ ];
       };
     };
 
