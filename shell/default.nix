@@ -1,4 +1,0 @@
-{ ... }: {
-  modules = [ ];
-  exportedModules = [ ./dotfiles.nix ];
-}

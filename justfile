@@ -28,19 +28,18 @@ nixos-rebuild *ARGS:
 
 # build current host
 build *ARGS:
-  nom build .#{{if os() == "linux" { "nixos"  } else { "darwin"  } }}Configurations.$(hostname).config.system.build.toplevel {{ARGS}}
+  nom build .#{{if os() == "linux" { "nixos" } else { "darwin" } }}Configurations.$(hostname -s).config.system.build.toplevel {{ARGS}}
 
 # switch current host
-switch: build
-  sudo nix-env -p /nix/var/nix/profiles/system --set $(readlink ./result)
-  sudo /nix/var/nix/profiles/system/activate
+switch:
+  {{if os() == "linux" { "sudo nixos-rebuild switch --flake .#$(hostname -s)" } else { "sudo darwin-rebuild switch --flake .#$(scutil --get LocalHostName)" } }}
 
 test:
-  echo {{if os() == "linux" { "sudo nixos"  } else { "darwin"  } }}
+  echo {{if os() == "linux" { "sudo nixos" } else { "darwin" } }}
 
-deploy host="cfeeley-laptop":
+deploy host="workstation":
   echo "Deploying to {{host}}"
-  deploy --skip-checks --remote-build .#cfeeley-laptop -- --show-trace --print-build-logs --verbose
+  deploy --skip-checks --remote-build ".#{{host}}" -- --show-trace --print-build-logs --verbose
 
 deploy-workstation action="build":
   echo "Running nixos-rebuild {{action}} on workstation"

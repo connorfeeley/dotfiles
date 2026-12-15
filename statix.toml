@@ -7,10 +7,9 @@ ignore = [
   ".direnv",
 
   ##: upstreamable
-  "home/modules/gpg-agent.nix",
-  "home/modules/syncthing.nix",
+  "modules/home/modules/gpg-agent.nix",
+  "modules/home/modules/syncthing.nix",
 
   ##: generated files
-  "packages/applications/firefox/firefox-addons/addons.nix",
-  "packages/sources/_sources/*.nix",
+  "modules/packages/_derivations/sources/_sources/*.nix",
 ]

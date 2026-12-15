@@ -32,8 +32,8 @@ shfmt -i 2 -s -w "$@"
 ]
 includes = ["*.sh"]
 excludes = [
-    "packages/common/rebuild.sh",
-    "shell/scripts/rebuild.sh",
+    "modules/packages/_derivations/common/rebuild.sh",
+    "modules/packages/_derivations/common/flake-scripts/rebuild.sh",
 ]
 
 [formatter.terraform]
