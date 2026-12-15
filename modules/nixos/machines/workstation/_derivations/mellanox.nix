@@ -2,11 +2,9 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-{ inputs, config, pkgs, ... }:
+{ config, pkgs, ... }:
 let mft = config.programs.mellanoxFirmwareTools.package;
 in {
-  imports = [ inputs.nurpkgs.nixosModules.mellanox ];
-
   # Enable the Mellanox firmware tools
   programs.mellanoxFirmwareTools.enable = true;
 

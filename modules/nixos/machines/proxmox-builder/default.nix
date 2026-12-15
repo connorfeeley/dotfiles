@@ -57,15 +57,6 @@
 
   services.openssh.enable = true;
 
-  # cfeeley needs to be a trusted user so the Mac can substitute & build via the
-  # Nix daemon over SSH. nix.sshServe handles its own key list separately
-  # (see nixos/profiles/builder.nix).
-  nix.settings.trusted-users = [
-    "root"
-    "cfeeley"
-    "@wheel"
-  ];
-
   # Build aarch64-linux derivations via QEMU user-mode emulation. The binfmt
   # module also adds aarch64-linux to nix.settings.extra-platforms so the daemon
   # accepts and builds those jobs.

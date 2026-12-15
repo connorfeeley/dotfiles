@@ -44,7 +44,7 @@ in
   disabledModules = [ "services/networking/atticd.nix" ];
 
   options.services.cache = {
-    enablePostgres = lib.mkEnableOption "Enable Cloudflare S3 storage";
+    enablePostgres = lib.mkEnableOption "Use PostgreSQL as the atticd metadata database";
   };
 
   config = lib.mkMerge [
@@ -69,7 +69,7 @@ in
 
       systemd.services.async-nix-post-build-hook.serviceConfig = {
         User = lib.mkForce "cfeeley";
-        Group = lib.mkForce "cfeeley";
+        Group = lib.mkForce "users";
       };
 
       queued-build-hook = {

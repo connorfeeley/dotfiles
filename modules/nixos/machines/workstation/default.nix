@@ -227,7 +227,6 @@ in
       "wheel"
       "video"
       "audio"
-      "networkmanager"
       "dialout"
       "cfeeley"
       "secrets"
@@ -268,21 +267,16 @@ in
         homeManager."modules/development/nix"
         homeManager."modules/development/rust"
         homeManager."modules/gpg-agent"
-        homeManager."modules/input-leap"
-        homeManager."modules/iterm2"
-        homeManager."modules/mbsync-darwin"
-        homeManager."modules/skhd"
         homeManager."modules/syncthing"
         homeManager."modules/theme"
 
         # NUR's homeManager module sets nixpkgs.overlays, which conflicts
         # with home-manager.useGlobalPkgs (warns in 26.05, will error later).
         # The overlay is already applied at the system pkgs level via
-        # flake-modules/overlays.nix (inputs.nur.overlays.default).
+        # modules/overlays/default.nix (inputs.nur.overlays.default).
         self.inputs.nix-colors.homeManagerModules.default
         self.inputs.sops-nix.homeManagerModules.sops
-        self.inputs.nix-colors.homeManagerModule
-        self.inputs.nixos-vscode-server.nixosModules.home
+        (import "${self.inputs.nixos-vscode-server}/modules/vscode-server/home.nix")
         self.inputs.nix-index-database.homeModules.nix-index
       ]
       ### Roles
@@ -387,12 +381,11 @@ in
   virtualisation.docker.daemon.settings.hosts =
     lib.mkIf config.virtualisation.docker.enable [
       "unix:///var/run/docker.sock"
-      "tcp://0.0.0.0:2375"
     ];
 
 
   environment.shellAliases = {
-    ip = "${pkgs.iproute2} -c";
+    ip = "${pkgs.iproute2}/bin/ip -c";
   };
 
   systemd.targets = {

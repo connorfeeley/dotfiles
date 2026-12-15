@@ -11,7 +11,7 @@ let
   # `rspamd` and `tor` exporters were removed in nixpkgs 26.05; reading them
   # triggers a removal throw, so exclude them along with the others.
   removedExporters = [ "unifi-poller" "unpoller" "minio" "rspamd" "tor" ];
-  enabledExportersF = name: host: filterAttrs (k: v: !(builtins.elem k removedExporters) && lib.isBool v) host.config.services.prometheus.exporters;
+  enabledExportersF = _name: host: filterAttrs (k: v: !(builtins.elem k removedExporters) && lib.isAttrs v && (v.enable or false)) host.config.services.prometheus.exporters;
   enabledExporters = mapAttrs enabledExportersF allHosts;
 
   mkScrapeConfigExporter = hostname: ename: ecfg: {
@@ -149,14 +149,14 @@ in
           }
         ];
       };
-      compactor.working_directory = "/tmp/loki/compactor";
+      compactor.working_directory = "/var/lib/loki/compactor";
       storage_config = {
         tsdb_shipper = {
-          cache_location = "/tmp/loki/cache";
-          active_index_directory = "/tmp/loki/index";
+          cache_location = "/var/lib/loki/cache";
+          active_index_directory = "/var/lib/loki/index";
         };
-        boltdb.directory = "/tmp/loki/index";
-        filesystem.directory = "/tmp/loki/chunks";
+        boltdb.directory = "/var/lib/loki/index";
+        filesystem.directory = "/var/lib/loki/chunks";
       };
       limits_config = {
         reject_old_samples = true;

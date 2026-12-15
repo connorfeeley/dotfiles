@@ -15,9 +15,9 @@
 
 { ... }:
 {
-  flake.modules.nixos."modules/remote-unlock" = { config, options, lib, pkgs, inputs', ... }:
+  flake.modules.nixos."modules/remote-unlock" = { config, options, lib, pkgs, ... }:
 let
-  tailscale = inputs'.nixos-23-05.legacyPackages.tailscale;
+  inherit (pkgs) tailscale;
 in
 {
   options = {
@@ -78,7 +78,7 @@ in
         network = {
           enable = true;
           udhcpc.enable = true;
-          udhcpc.extraArgs = [ "--tryagain 20" "--retries=20" "--timeout 60" "--background" ];
+          udhcpc.extraArgs = [ "--tryagain=20" "--retries=20" "--timeout=60" "--background" ];
           flushBeforeStage2 = true;
           postCommands = ''
             # Bring up tailscaled and dial in

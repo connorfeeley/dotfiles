@@ -96,7 +96,6 @@ in
         after = [ "network.target" "graphical-session.target" ];
 
         path = [ pkgs.input-leap ];
-        restartTriggers = [ cfgC.configFile ];
 
         serviceConfig = {
           ExecStart = "${pkgs.input-leap}/bin/input-leapc --no-daemon ${

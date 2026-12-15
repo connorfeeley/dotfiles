@@ -57,7 +57,7 @@
     enable = true;
     xkb.layout = "us";
     xkb.variant = "dvorak";
-    enableTCP = true; # allow X server to accept TCP conn.
+    enableTCP = false;
     updateDbusEnvironment = true; # update the DBus activation environment
 
     exportConfiguration = true; # symlink conf under /etc/X11/xorg.conf

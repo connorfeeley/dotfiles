@@ -7,8 +7,6 @@ let
   firefoxPackage = if hasWayland then pkgs.firefox-wayland else pkgs.firefox;
 in
 {
-  services.getty.autologinUser = config.dotfiles.guardian.username;
-
   services.earlyoom.enable = true;
 
   console.useXkbConfig = true;

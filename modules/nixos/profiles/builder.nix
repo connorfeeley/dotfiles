@@ -1,8 +1,7 @@
 { ... }:
 {
-  flake.modules.nixos."profiles/builder" = { config, lib, primaryUser, collective, ... }:
-let inherit (config.networking) hostName;
-in lib.mkMerge [
+  flake.modules.nixos."profiles/builder" = { config, lib, primaryUser, ... }:
+lib.mkMerge [
   {
     # Serve nix store
     nix = {
@@ -30,7 +29,7 @@ in lib.mkMerge [
         sshUser = config.dotfiles.guardian.username;
         # "8 laptop cores times 1" seems like a reasonable relative speed factor.
         speedFactor = 8;
-        supportedFeatures = [ "big-parallel" "kvm" "nixos-test" "benchmark" ];
+        supportedFeatures = [ "big-parallel" "benchmark" ];
       }];
     };
   }

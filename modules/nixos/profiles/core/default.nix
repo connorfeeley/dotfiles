@@ -22,7 +22,7 @@ in
     optimise.automatic = true;
   };
 
-  boot.loader.systemd-boot.consoleMode = "auto";
+  boot.loader.systemd-boot.consoleMode = lib.mkDefault "auto";
   boot.tmp.cleanOnBoot = lib.mkDefault true;
 
   i18n.defaultLocale = lib.mkDefault "en_US.UTF-8";
