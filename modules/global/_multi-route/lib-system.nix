@@ -51,7 +51,7 @@ in
         "${name}" = {
           file = "${secretsDir}/${name}.age";
           group = secretsGroup;
-          mode = "770";
+          mode = "0440";
         };
       };
     };
@@ -69,17 +69,17 @@ in
           false;
 
       # Whether a tiling window manager is enabled system-wide.
-      hasTwm = config.services.yabai.enable or (pkgs.stdenv.isLinux
-        ? config.programs.sway.enable);
+      hasTwm = (config.services.yabai.enable or false)
+        || (pkgs.stdenv.isLinux && (config.programs.sway.enable or false));
 
       # Whether the system has any features indicating a Wayland session.
       # NixOS 26.05 dropped gdm.wayland (GDM is wayland-only with GNOME 50),
       # so any enabled GDM implies Wayland.
-      hasWayland = (config.services.xserver.displayManager.gdm.enable or false)
-        || (pkgs.stdenv.isLinux ? config.programs.sway.enable);
+      hasWayland = (config.services.displayManager.gdm.enable or false)
+        || (pkgs.stdenv.isLinux && (config.programs.sway.enable or false));
 
-      isVm = options.virtualisation ? qemu;
-      notVm = !options.virtualisation ? qemu;
+      isVm = options ? virtualisation.qemu;
+      notVm = !(options ? virtualisation.qemu);
     };
 
     home = { inherit userConfigPath hasEnabledModule hasWm; };

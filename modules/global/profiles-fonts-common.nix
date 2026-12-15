@@ -2,12 +2,11 @@
 {
   flake.modules.generic."profiles/fonts/common" = { lib, pkgs, ... }:
     let inherit (pkgs.stdenv.hostPlatform) isLinux;
-    in {
-      environment.systemPackages = lib.optionals isLinux [ pkgs.font-manager ];
+    in lib.mkMerge [
+      {
+        environment.systemPackages = lib.optionals isLinux [ pkgs.font-manager ];
 
-      fonts = {
-        fontDir = { enable = lib.mkIf isLinux true; };
-        packages = (with pkgs; [
+        fonts.packages = (with pkgs; [
           b612
           barlow
           emacs-all-the-icons-fonts
@@ -33,7 +32,6 @@
           fira-code-symbols
           open-sans
           jetbrains-mono
-          siji
 
           iosevka-bin
         ]) ++ (lib.optionals isLinux (with pkgs; [
@@ -45,7 +43,11 @@
           gentium
           ubuntu-classic
           terminus_font
+          siji
         ]));
-      };
-    };
+      }
+      (lib.mkIf isLinux {
+        fonts.fontDir.enable = true;
+      })
+    ];
 }

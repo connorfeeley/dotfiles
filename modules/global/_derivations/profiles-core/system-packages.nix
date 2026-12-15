@@ -36,8 +36,8 @@
   ];
 
   environment.shellAliases = {
-    ll = "${pkgs.eza} -l";
-    rgi = "${pkgs.ripgrep} --no-ignore";
-    fdi = "${pkgs.fd} --no-ignore";
+    ll = "${lib.getExe pkgs.eza} -l";
+    rgi = "${lib.getExe pkgs.ripgrep} --no-ignore";
+    fdi = "${lib.getExe pkgs.fd} --no-ignore";
   };
 }

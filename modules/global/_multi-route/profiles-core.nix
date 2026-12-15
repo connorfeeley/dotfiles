@@ -5,15 +5,17 @@ let
   inherit (config.lib.dotfiles) fsPath;
   nixPath = [
     "nixpkgs=${inputs.nixpkgs}"
-    (lib.optionalString isLinux "nixos-config=${fsPath}/lib/compat/nixos")
-    (lib.optionalString isDarwin "darwin-config=${fsPath}/lib/compat/darwin")
+  ] ++ lib.optionals isLinux [
+    "nixos-config=${fsPath}/lib/compat/nixos"
+  ] ++ lib.optionals isDarwin [
+    "darwin-config=${fsPath}/lib/compat/darwin"
   ];
 in
 {
   imports = [ ./lib-system.nix ../_derivations/profiles-core/nix-config.nix ../_derivations/profiles-core/system-packages.nix ];
 
   environment.variables = {
-    DOTFILES_DIR = "$XDG_CONFIG_HOME/dotfiles";
+    DOTFILES_DIR = "$HOME/.config/dotfiles";
     EDITOR = "e";
     KERNEL_NAME = if pkgs.stdenv.hostPlatform.isDarwin then "darwin" else "linux";
     LANG = "en_US.UTF-8";
@@ -40,10 +42,9 @@ in
   environment.shells = with pkgs; [ bashInteractive fish zsh ];
 
   # Install completions for system packages.
-  environment.pathsToLink = [
-    (lib.optionalString config.programs.fish.enable "/share/fish")
-    (lib.optionalString config.programs.zsh.enable "/share/zsh")
-  ];
+  environment.pathsToLink =
+    lib.optionals config.programs.fish.enable [ "/share/fish" ] ++
+    lib.optionals config.programs.zsh.enable [ "/share/zsh" ];
 
   programs.zsh = {
     enable = lib.mkDefault true;

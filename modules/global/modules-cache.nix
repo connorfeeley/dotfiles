@@ -42,7 +42,7 @@
             listen = "[::]:9090";
 
             # Default: "sqlite:///var/lib/atticd/server.db?mode=rwc"
-            database.url = lib.mkIf cfg.enablePostgres "postgresql://attic@localhost/attic";
+            database.url = lib.mkIf (cfg.enablePostgres or false) "postgresql://attic@localhost/attic";
 
             # Data chunking
             #

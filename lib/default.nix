@@ -24,7 +24,7 @@ lib.makeExtensible (_self: rec {
   # => [ "bar" ]
   treesWithValue = pred: path: attrs:
     (builtins.attrNames (lib.attrsets.filterAttrs
-      (n: v: (pred n (lib.attrsets.getAttrFromPath path v)))
+      (n: v: (pred n (lib.attrsets.attrByPath path false v)))
       attrs));
 
   # treesWithEnabledLeaf :: [String] -> AttrSet -> [String]
@@ -45,7 +45,7 @@ lib.makeExtensible (_self: rec {
 
     getHost = hostName: hosts.${hostName} or null;
     getNet = network:
-      if network != null then networks.${network} else false;
+      if network != null then networks.${network} or null else null;
 
     # If 'ssh_port' is set in hosts.toml for the supplied host, then use that; otherwise use port 22.
     getSshPort = hostName: (getHost hostName).ssh_port or 22;

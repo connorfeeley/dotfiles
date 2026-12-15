@@ -1,6 +1,6 @@
 { ... }:
 {
-  flake.modules.generic."modules/dotfiles/guardian" = { options, config, lib, ... }:
+  flake.modules.generic."modules/dotfiles/guardian" = { options, config, lib, pkgs, ... }:
     let
       inherit (lib.types) nullOr str;
 
@@ -13,18 +13,29 @@
         username = lib.mkOption {
           type = nullOr str;
           default = null;
-          # FIXME: validate that this is an existing user.
           description = ''
             Name of the guardian user. Must be an existing non-system user.
           '';
         };
-        user = lib.mkOption { readOnly = true; };
+        user = lib.mkOption {
+          type = lib.types.unspecified;
+          readOnly = true;
+        };
         autoLogin = lib.mkEnableOption "Whether to log the guardian user in automatically.";
       };
-      config = lib.mkIf cfg.enable {
-        dotfiles.guardian.user =
-          lib.mkAliasDefinitions config.users.users.${cfg.username};
-        users.groups."wheel".members = [ cfg.username ];
-      };
+      config = lib.mkIf cfg.enable (lib.mkMerge [
+        {
+          assertions = [
+            {
+              assertion = cfg.username != null && (config.users.users ? ${cfg.username});
+              message = "dotfiles.guardian.username must name an existing user in users.users.";
+            }
+          ];
+          dotfiles.guardian.user = config.users.users.${cfg.username};
+        }
+        (lib.mkIf pkgs.stdenv.isLinux {
+          users.groups."wheel".members = [ cfg.username ];
+        })
+      ]);
     };
 }

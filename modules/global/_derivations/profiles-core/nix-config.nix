@@ -8,9 +8,6 @@ let
   # Mirrors the caches passed on the darwin-rebuild command line.
   extraSubstituters = [
     "https://nix-community.cachix.org"
-    "https://cfeeley.cachix.org"
-    "https://cuda-maintainers.cachix.org"
-    "https://riscv64-linux.cachix.org"
   ];
 in
 {
@@ -21,20 +18,22 @@ in
       # Let non-root trusted users use these caches too.
       trusted-substituters = extraSubstituters;
 
-      sandbox = lib.mkDefault (!pkgs.stdenv.hostPlatform.isDarwin);
-      # FIXME: dangerous
-      allowed-users = [ "*" ];
-      trusted-users = [
+      sandbox = lib.mkDefault (!isDarwin);
+      allowed-users = [
         "root"
+        (if isDarwin then "@admin" else "@wheel")
+      ];
+      trusted-users = [
         "cfeeley"
-        "nix-ssh" # user for store served with sshServe.enable
-        "@wheel"
-        "@admin" # Administrative users on Darwin systems are part of the admin group by default.
+      ] ++ lib.optionals (!isDarwin) [
+        "nix-ssh"
       ];
 
-      # Prevent shells from being automatically garbage-collected
-      keep-outputs = true;
-      keep-derivations = true;
+      connect-timeout = 5;
+      fallback = true;
+
+      keep-outputs = false;
+      keep-derivations = false;
 
       # The  number  of  seconds a downloaded tarball is considered fresh.
       tarball-ttl = 3600 * 12;
@@ -72,9 +71,6 @@ in
 
       trusted-public-keys = [
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-        "cfeeley.cachix.org-1:b+RrHsy/4WWys2o6T4YyF66OhdiZUF/R/N46JcS0HJU="
-        "cuda-maintainers.cachix.org-1:0dq3bujKpuEPMCX6U4WylrUDZ9JyUG0VpVZa7CNfq5E="
-        "riscv64-linux.cachix.org-1:CMYqxMxIfI34QyXnMRi4N/aqTI8C9ALYtsE1enMNGzQ="
       ];
     };
 
