@@ -2,8 +2,6 @@
 {
   flake.modules.darwin."machines/MacBook-Pro" = { self, self', system, config, pkgs, lib, inputs', ... }:
     let
-      inherit (config.networking) hostName;
-
       inherit (config.lib.dotfiles.secrets) secretsDir secretsGroup;
 
       inherit (self.modules) homeManager;
@@ -54,11 +52,8 @@
             # NUR's homeManager module sets nixpkgs.overlays, which conflicts
             # with home-manager.useGlobalPkgs (warns in 26.05, will error later).
             # The overlay is already applied at the system pkgs level via
-            # flake-modules/overlays.nix (inputs.nur.overlays.default).
+            # modules/overlays/default.nix (inputs.nur.overlays.default).
             self.inputs.nix-colors.homeManagerModules.default
-            self.inputs.sops-nix.homeManagerModules.sops
-            self.inputs.nix-colors.homeManagerModule
-            self.inputs.nixos-vscode-server.nixosModules.home
             self.inputs.nix-index-database.homeModules.nix-index
           ]
           ### Roles
@@ -84,7 +79,6 @@
           # "roles/emacs-config") are not repeated here; see the "Roles" note
           # above.
           ++ [
-            homeManager."profiles/desktop/vnc"
             homeManager."profiles/work"
             homeManager."profiles/media"
             homeManager."profiles/sync"
@@ -110,7 +104,7 @@
       nix.caches = {
         enable = true;
         attic.enable = false;
-        attic.upload.enable = true;
+        attic.upload.enable = false;
         cachix.enable = true;
       };
 
@@ -143,12 +137,12 @@
         dotfiles-readme-update-access-token = {
           file = "${secretsDir}/dotfiles-readme-update-access-token.txt.age";
           group = secretsGroup;
+          mode = "0440";
         };
       };
 
       homebrew.casks = [
         { name = "malwarebytes"; }
-        { name = "trader-workstation"; } # IBKR TWS
         { name = "inkscape"; }
       ];
     };

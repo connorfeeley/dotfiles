@@ -1,27 +1,15 @@
-{ config, lib, pkgs, ... }:
+{ self', config, lib, ... }:
 let
-  # Selector flag for xquartz package source: homebrew vs nixpkgs
+  # Selector flag for Orion package source: homebrew vs flake package
   fromBrew = true;
-
-  safariIconPath = "/Applications/Safari.app/Contents/Resources/AppIcon.icns";
-  orionIconPath = "/Applications/Orion.app/Contents/Resources/AppIcon.icns";
-  setAppIcon = pkgs.writeShellScriptBin "orion-set-app-icon" ''
-    echo "Overwriting Orion.app icon with Safari icon..."
-    cp ${safariIconPath} ${orionIconPath}
-    rm /var/folders/*/*/*/com.apple.dock.iconcache
-    killall Dock
-    echo -n " done"
-  '';
 in
 {
   ###
-  ### From nixpkgs
+  ### From flake packages
   ###
-  environment.systemPackages = [ setAppIcon ] ++ lib.optionals (!fromBrew)
-    (with pkgs;
-    [
-      xquartz # Run 'xquartz-install' after installation
-    ]);
+  environment.systemPackages = lib.optionals (!fromBrew) [
+    self'.packages.orion-browser
+  ];
 
   ###
   ### From homebrew

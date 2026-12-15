@@ -8,7 +8,6 @@ in
       imports = [
         generic."profiles/fonts/common"
         generic."profiles/secrets"
-        generic."profiles/flox"
 
         darwin."profiles/system-defaults"
         darwin."profiles/distributed-build"
@@ -25,7 +24,6 @@ in
       imports = [
         generic."profiles/fonts/common"
         generic."profiles/secrets"
-        generic."profiles/flox"
 
         darwin."profiles/system-defaults"
         darwin."profiles/distributed-build"

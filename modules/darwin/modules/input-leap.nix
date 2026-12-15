@@ -25,9 +25,9 @@
         services.input-leap.server = {
           enable = lib.mkEnableOption "Autostart Input Leap server daemon.";
           configFile = lib.mkOption {
-            description = "The IP address or hostname of the server to connect to";
+            description = "Path to the Input Leap server configuration file.";
             type = lib.types.path;
-            example = "/Users/me/";
+            example = "/Users/me/.config/input-leap/input-leap.conf";
           };
         };
       };
@@ -39,7 +39,7 @@
           input-leap-client = lib.mkIf cfg.client.enable {
             serviceConfig = {
               ProgramArguments = [
-                "${pkgs.input-leap}/Applications/InputLeap.app/Contents/MacOS/input-leapc"
+                "${pkgs.input-leap}/bin/input-leapc"
                 "--no-daemon"
                 cfg.client.serverAddress
               ];
@@ -51,7 +51,7 @@
           input-leap-server = lib.mkIf cfg.server.enable {
             serviceConfig = {
               ProgramArguments = [
-                "${pkgs.input-leap}/Applications/InputLeap.app/Contents/MacOS/input-leaps"
+                "${pkgs.input-leap}/bin/input-leaps"
                 "--no-daemon"
                 "--config"
                 cfg.server.configFile

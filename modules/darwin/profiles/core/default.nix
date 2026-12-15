@@ -6,9 +6,10 @@
     in
     {
       nix = {
+        optimise.automatic = false;
         settings = {
           auto-optimise-store = false; # Causes /nix/store/.links errors
-          system-features = [ "nixos-test" "benchmark" "big-parallel" "kvm" ];
+          system-features = [ "benchmark" "big-parallel" ];
         };
 
         daemonProcessType = "Interactive";
@@ -47,7 +48,7 @@
 
           macfuse-stubs # <- MacOS port of FUSE
           sshfs-fuse # <- sshfs for MacOS
-          darwin.iproute2mac # <- MacOS implementation of iproute2
+          iproute2mac # <- MacOS implementation of iproute2
           apple_complete # <- bash completions for MacOS
           darwinPackages.maclaunch # <- Manage your macOS startup items.
           unixtools.net-tools
@@ -69,12 +70,10 @@
             false; # Don't auto-update formulae when running brew manually
         };
         caskArgs = {
-          require_sha = false; # Casks must have a checksum
+          require_sha = false; # Allow casks without checksums
           no_binaries = false; # Enable linking of helper executables
-          no_quarantine = true; # Disable quarantining of downloads
         };
 
-        masApps = { "Tailscale" = 1475387142; };
         brews = [ ];
       };
 
@@ -88,7 +87,7 @@
       # homebrew/macports, and homebrew/macports ahead of the system paths,
       # regardless of which file nix-darwin or this repo happens to traverse
       # first.
-      environment.systemPath = lib.mkOrder 1100 [ config.homebrew.prefix "/opt/local/bin" ];
+      environment.systemPath = lib.mkOrder 1100 [ "${config.homebrew.prefix}/bin" "/opt/local/bin" ];
 
       environment.pathsToLink = [ "/Applications" ];
 

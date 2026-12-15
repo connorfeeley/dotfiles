@@ -13,7 +13,7 @@
       config = lib.mkMerge ([
         (lib.mkIf cfg.enable { homebrew.masApps = { "Amphetamine" = 937984704; }; })
 
-        (lib.mkIf cfg.withEnhancer {
+        (lib.mkIf (cfg.enable && cfg.withEnhancer) {
           environment.systemPackages = [ self'.packages.amphetamine-enhancer ];
         })
       ]);

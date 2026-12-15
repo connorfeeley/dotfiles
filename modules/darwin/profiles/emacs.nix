@@ -21,26 +21,26 @@
                 "$@"
           '';
 
-          infoPlist = pkgs.writeText "Info.plist" (lib.generators.toPlist { } {
+          infoPlist = pkgs.writeText "Info.plist" (lib.generators.toPlist { escape = true; } {
             CFBundleName = appName;
             CFBundleDisplayName = appName;
             CFBundleExecutable = "emacsclient";
             CFBundleIconFile = "Emacs";
-            CFBundleIdentifier = "org.gnu.${appName}";
+            CFBundleIdentifier = "org.gnu.EmacsClient";
             CFBundleInfoDictionaryVersion = "6.0";
             CFBundlePackageType = "APPL";
             CFBundleVersion = emacsPackage.version;
             CFBundleShortVersionString = emacsPackage.version;
             CFBundleURLTypes = [{
               CFBundleURLName = "org-protocol handler";
-              CFBundleURLSchemes = "org-protocol";
+              CFBundleURLSchemes = [ "org-protocol" ];
             }];
           });
 
           icon =
             "${emacsPackage}/Applications/Emacs.app/Contents/Resources/Emacs.icns";
         in
-        pkgs.runCommandNoCC "emacsclient-app" { } ''
+        pkgs.runCommand "emacsclient-app" { } ''
           install -Dm644 "${infoPlist}" "$out/Applications/${appName}.app/Contents/Info.plist"
           install -Dm755 "${launcher}" "$out/Applications/${appName}.app/Contents/MacOS/emacsclient"
           install -Dm644 "${icon}" "$out/Applications/${appName}.app/Contents/Resources/Emacs.icns"
@@ -48,12 +48,11 @@
     in
     {
       environment.variables = {
-        DOOMDIR = "$XDG_CONFIG_HOME/doom";
-        EMACSDIR = "$XDG_CONFIG_HOME/emacs";
+        DOOMDIR = "$HOME/.config/doom/";
+        EMACSDIR = "$HOME/.config/emacs";
       };
 
       homebrew = {
-        taps = [{ name = "railwaycat/emacsmacport"; }];
         brews = [
           # {
           #   name = "emacs-mac";

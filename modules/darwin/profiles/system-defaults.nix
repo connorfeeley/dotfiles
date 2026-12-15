@@ -3,8 +3,11 @@
   flake.modules.darwin."profiles/system-defaults" = { config, lib, pkgs, ... }:
     let inherit (pkgs.stdenv) isAarch64;
     in {
-      # Use touchID for authorizing sudo; but only on Apple Silicon
-      security.pam.services.sudo_local.touchIdAuth = isAarch64;
+      # Use touchID for authorizing sudo (including inside tmux); only on Apple Silicon
+      security.pam.services.sudo_local = {
+        touchIdAuth = isAarch64;
+        reattach = isAarch64;
+      };
 
       system.defaults = {
         # GlobalPreferences".com.apple.sound.beep.sound = "Funk";
@@ -59,7 +62,7 @@
           AppleMeasurementUnits = "Centimeters";
           AppleMetricUnits = 1;
           ApplePressAndHoldEnabled = false; # '= true' breaks key repeat!
-          AppleShowAllExtensions = false;
+          AppleShowAllExtensions = true;
           AppleShowScrollBars = "Automatic";
           AppleTemperatureUnit = "Celsius";
           InitialKeyRepeat = 15;
@@ -113,8 +116,6 @@
           AppleICUForce24HourTime = true;
         };
 
-        # Prevent incessant nagging when opening downloaded apps.
-        LaunchServices.LSQuarantine = false;
         # macOS updates frequently nuke Nix, requiring a partial reinstall.
         SoftwareUpdate.AutomaticallyInstallMacOSUpdates = false;
 

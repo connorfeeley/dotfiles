@@ -15,7 +15,7 @@ in
 
   # Point Hammerspoon to its init file.
   # https://github.com/Hammerspoon/hammerspoon/pull/582
-  system.activationScripts.hammerspoonConfig.text = ''
+  system.activationScripts.hammerspoonConfig.text = lib.mkIf config.services.hammerspoon.enable ''
     sudo -u ${username} defaults write org.hammerspoon.Hammerspoon MJConfigFile "${configDir}/init.lua"
   '';
 }

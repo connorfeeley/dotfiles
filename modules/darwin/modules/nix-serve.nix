@@ -23,7 +23,7 @@
 
         services.nix-serve.bindAddress = lib.mkOption {
           type = lib.types.str;
-          default = "0.0.0.0";
+          default = "127.0.0.1";
           description = ''
             IP address where nix-serve will bind its listening socket.
           '';
@@ -73,7 +73,7 @@
           script = ''
             ${pkgs.nix-serve}/bin/nix-serve --listen ${cfg.bindAddress}:${
               toString cfg.port
-            } cfg.extraParams;
+            } ${cfg.extraParams}
           '';
           path = [ config.nix.package.out pkgs.bzip2.bin ];
 
@@ -84,6 +84,8 @@
             ThrottleInterval = 5;
             RunAtLoad = true;
             KeepAlive.NetworkState = true;
+            UserName = "nix-serve";
+            GroupName = "nix-serve";
           };
         };
       };

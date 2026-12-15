@@ -7,7 +7,7 @@
         # Docker CLI only
         # brews = [{ name = "docker"; }];
         # Docker desktop
-        casks = [{ name = "docker"; }];
+        casks = [{ name = "docker-desktop"; }];
       };
 
       environment.variables = {

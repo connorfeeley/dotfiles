@@ -1,16 +1,8 @@
 { ... }:
 {
-  flake.modules.darwin."profiles/distributed-build" = { config, lib, collective, ... }:
-    let inherit (config.networking) hostName;
-    in {
+  flake.modules.darwin."profiles/distributed-build" = { config, ... }:
+    {
       nix = {
-        # Pull already-built store paths from proxmox-builder over SSH. It signs its
-        # store with its own per-host key (nixos/modules/substituter.nix), so the
-        # matching public key must be trusted here. (Replaces the old shared
-        # workstation key, lost when that host was decommissioned.)
-        settings.extra-substituters = [
-          "ssh-ng://cfeeley@proxmox-builder?ssh-key=/etc/nix/proxmox_builder_ed25519"
-        ];
         settings.extra-trusted-public-keys = [
           "proxmox-builder.elephant-vibes.ts.net-1:ZyjkegfsdXi+5C6rP3X3Pp1oUr6HmFVsKZT/rn+Im7I="
         ];

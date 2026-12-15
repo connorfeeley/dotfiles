@@ -36,14 +36,6 @@
         export ATTICADM_PWD=$(pwd)
         su -m ${cfg.user} -c "${atticadmShim} $@"
       '';
-
-      hasLocalPostgresDB =
-        let
-          url = cfg.settings.database.url or "";
-          localStrings = [ "localhost" "127.0.0.1" "/run/postgresql" ];
-          hasLocalStrings = lib.any (lib.flip lib.hasInfix url) localStrings;
-        in
-        config.services.postgresql.enable && lib.hasPrefix "postgresql://" url && hasLocalStrings;
     in
     {
       options = {
@@ -168,16 +160,15 @@
           };
 
           launchd.daemons.atticd = {
-            command = "";
             script = ''
-              source ${cfg.environmentFile}"
+              source "${cfg.credentialsFile}"
               ${cfg.package}/bin/atticd -f ${checkedConfigFile} --mode ${cfg.mode}
             '';
             serviceConfig = {
               WorkingDirectory = cfg.workingDirectory;
               ThrottleInterval = 10;
-              # RunAtLoad = false; # TODO delete?
-              # StartCalendarInterval = [ cfg.interval ];
+              RunAtLoad = true;
+              KeepAlive = true;
               UserName = cfg.user;
               GroupName = cfg.group;
             };

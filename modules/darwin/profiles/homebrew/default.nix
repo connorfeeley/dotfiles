@@ -9,9 +9,20 @@
     let
       inherit (config.dotfiles.guardian) username;
       inherit (config.home-manager.users.${username}.services.gpg-agent) pinentryFlavor;
+      inherit (config.home-manager.users.${username}.xdg) configHome;
     in
     {
       config = {
+        # Homebrew keeps tap trust (`brew trust`) in $XDG_CONFIG_HOME/homebrew/trust.json,
+        # falling back to ~/.homebrew/trust.json when XDG_CONFIG_HOME is unset. The
+        # nix-darwin activation runs `brew bundle` under `sudo --user`, which strips
+        # XDG_CONFIG_HOME, so activation would read the empty fallback and refuse
+        # trusted third-party taps. The system brew.env is read before brew resolves
+        # the user config dir, so pin it there.
+        environment.etc."homebrew/brew.env".text = ''
+          HOMEBREW_XDG_CONFIG_HOME=${configHome}
+        '';
+
         homebrew.taps = [
           { name = "FelixKratz/formulae"; }
           { name = "jorgelbg/tap"; } # pinentry-touchid
@@ -52,7 +63,6 @@
           { name = "emacs-mac"; args = [ "with-starter" "with-librsvg" "with-dbus" "with-mac-metal" "with-xwidgets" "with-native-comp" ]; link = true; } # macport
           { name = "ghcup"; }
           { name = "yarn"; }
-          { name = "codex"; }
           { name = "tesseract"; }
         ];
 
@@ -65,14 +75,14 @@
           { name = "rectangle"; } # Resize windows with keyboard shortcuts and snap areas
           { name = "raycast"; } # Better search popup
           # { name = "bluesnooze"; } # Sleeping Mac = Bluetooth off
-          { name = "docker"; }
+          { name = "docker-desktop"; }
           { name = "firefox"; }
           { name = "microsoft-teams"; }
           { name = "microsoft-outlook"; }
           { name = "private-internet-access"; }
           { name = "vlc"; }
           { name = "lulu"; }
-          { name = "wireshark"; }
+          { name = "wireshark-app"; }
           { name = "steam"; }
           { name = "curseforge"; }
           { name = "minecraft"; }
@@ -80,15 +90,14 @@
           { name = "spotify"; }
           { name = "deluge"; }
           { name = "discord"; }
-          { name = "balenaetcher"; }
+          { name = "etcher"; }
           { name = "gimp"; }
           { name = "zoom"; }
           { name = "calibre"; }
           { name = "sloth"; }
           { name = "talon"; }
-          { name = "handbrake"; }
+          { name = "handbrake-app"; }
           { name = "transmission"; }
-          { name = "deluge"; }
           { name = "db-browser-for-sqlite"; }
           { name = "launchcontrol"; }
           { name = "backuploupe"; }
@@ -129,12 +138,15 @@
 
           { name = "pyfa"; } # Eve Online fitting tool
           { name = "claude-code"; }
+          { name = "codex"; }
+          { name = "antigravity"; }
+          { name = "antigravity-cli"; }
           { name = "rayzolo/tap/eveguru"; }
         ];
 
         homebrew.masApps = {
           "Developer" = 640199958;
-          "Xcode" = 497799835;
+          #"Xcode" = 497799835;
 
           "Keynote" = 409183694;
           "Numbers" = 409203825;
@@ -145,9 +157,6 @@
           "Steam Link" = 1246969117;
 
           "Apple Configurator" = 1037126344;
-          "Apple Developer" = 640199958;
-
-          "Microsoft Remote Desktop" = 1295203466;
 
           # Live broadcasts of the legislature of the province of Ontario, Canada.
           # NOTE: This is an iPad app, which 'mas' doesn't seem to handle correctly.
