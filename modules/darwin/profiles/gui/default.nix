@@ -19,7 +19,7 @@
           ferium # CLI program for managing Minecraft mods and modpacks
           ckan # Mod manager for Kerbal Space Program
 
-          self'.packages.better-display # MacOS app for managing display settings
+          betterdisplay # MacOS app for managing display settings
         ];
 
         # Broken module - using karabin-elementns cask instead.

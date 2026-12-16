@@ -1,13 +1,13 @@
-{ lib, fetchzip, stdenv, unzip, ... }:
+{ lib, fetchzip, stdenv, ... }:
 
 stdenv.mkDerivation rec {
-  name = "mints";
-  version = "110";
+  pname = "mints";
+  version = "122";
 
   src = fetchzip {
     url =
-      "https://eclecticlightdotcom.files.wordpress.com/2022/12/mints${version}.zip";
-    sha256 = "sha256-I4FNe/QpxzPc/OvFzFgjQDWv9HwEWgPIOqfALM/z1rA=";
+      "https://eclecticlight.co/wp-content/uploads/2026/07/mints${version}.zip";
+    hash = "sha256-NrQ5490pMALmaYPD9KiYF1RBNwCP95MoALb9HIzQh7Y=";
     stripRoot = false;
   };
 

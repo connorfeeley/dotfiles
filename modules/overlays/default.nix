@@ -27,16 +27,14 @@
     # WARNING: the overlay doesn't work on darwin.
     # inputs.attic.overlays.default # Self-hosted, S3-backed Nix cache
 
-    # Personal overlay: strip makeScope helpers and shadowed nixpkgs packages.
-    (final: prev:
-      builtins.removeAttrs (inputs.nurpkgs.overlays.default final prev) [
-        "callPackage"
-        "newScope"
-        "overrideScope"
-        "packages"
-        "input-leap"
-        "llama-cpp"
-      ])
+    # Personal overlay: allowlist only packages absent from nixpkgs.
+    (final: prev: {
+      inherit (inputs.nurpkgs.overlays.default final prev)
+        darwinPackages
+        mft
+        toronto-backgrounds
+        ;
+    })
 
     packagesOverlay
   ];
@@ -101,7 +99,6 @@
     buildFHSUserEnvBubblewrap = prev.buildFHSEnvBubblewrap;
   }
   // lib.optionalAttrs prev.stdenv.isDarwin {
-    inherit (self.packages.${system}) emacs-plus;
     emacsGitDarwin = inputs.darwin-emacs.packages.${system}.emacs-unstable;
   }
   // lib.optionalAttrs prev.stdenv.isLinux {

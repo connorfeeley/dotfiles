@@ -45,7 +45,6 @@
             homeManager."modules/input-leap"
             homeManager."modules/iterm2"
             homeManager."modules/mbsync-darwin"
-            homeManager."modules/skhd"
             homeManager."modules/syncthing"
             homeManager."modules/theme"
 

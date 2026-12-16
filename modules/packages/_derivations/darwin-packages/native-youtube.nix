@@ -1,20 +1,17 @@
-{ lib, stdenv, fetchzip, ... }:
+{ lib, fetchurl, installApplication, ... }:
 
-stdenv.mkDerivation rec {
-  # NOTE: 3.1 requires MacOS Ventura
-  version = "2.2.3";
-  pname = "native-youtube";
+let
+  version = "3.2.7";
+in
+installApplication {
+  name = "native-youtube-${version}";
+  appName = "NativeYoutube.app";
 
-  src = fetchzip {
+  src = fetchurl {
     url =
-      "https://github.com/Aayush9029/NativeYoutube/releases/download/v${version}/NativeYoutube.app.zip";
-    sha256 = "sha256-kzdM4Q3pKEcdPNRTIo+cC9Nd6m0um9+wd+hVp0kYpic=";
+      "https://github.com/Aayush9029/NativeYoutube/releases/download/v${version}/NativeYoutube-${version}.dmg";
+    hash = "sha256-Uc6UC8Fz6U2DLeh38a7AgKLZPamphrAAoajDQZ0foa0=";
   };
-
-  installPhase = ''
-    mkdir -p "$out/Applications/NativeYoutube.app"
-    cp -r * "$out/Applications/NativeYoutube.app"
-  '';
 
   meta = {
     description = "Native YouTube app for macOS";

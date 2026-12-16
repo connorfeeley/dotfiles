@@ -63,55 +63,38 @@
           { name = "emacs-mac"; args = [ "with-starter" "with-librsvg" "with-dbus" "with-mac-metal" "with-xwidgets" "with-native-comp" ]; link = true; } # macport
           { name = "ghcup"; }
           { name = "yarn"; }
-          { name = "tesseract"; }
         ];
 
         homebrew.casks = [
           { name = "visual-studio-code"; }
-          { name = "utm@beta"; } # QEMU GUI with virtualisation support
-          # { name = "barrier"; } # Poor man's KVM
-          { name = "swiftbar"; } # Tweak the menu bar
-          # { name = "hiddenbar"; } # Hide/toggle menu bar icon visibility
+          { name = "utm"; } # QEMU GUI with virtualisation support
           { name = "rectangle"; } # Resize windows with keyboard shortcuts and snap areas
           { name = "raycast"; } # Better search popup
-          # { name = "bluesnooze"; } # Sleeping Mac = Bluetooth off
           { name = "docker-desktop"; }
           { name = "firefox"; }
           { name = "microsoft-teams"; }
           { name = "microsoft-outlook"; }
           { name = "private-internet-access"; }
           { name = "vlc"; }
-          { name = "lulu"; }
           { name = "wireshark-app"; }
           { name = "steam"; }
-          { name = "curseforge"; }
-          { name = "minecraft"; }
-          { name = "feed-the-beast"; }
           { name = "spotify"; }
           { name = "deluge"; }
           { name = "discord"; }
           { name = "etcher"; }
           { name = "gimp"; }
-          { name = "zoom"; }
           { name = "calibre"; }
-          { name = "sloth"; }
           { name = "talon"; }
           { name = "handbrake-app"; }
           { name = "transmission"; }
           { name = "db-browser-for-sqlite"; }
           { name = "launchcontrol"; }
-          { name = "backuploupe"; }
-          { name = "timemachineeditor"; } # start backups in Time Machine at particular times
           { name = "disk-inventory-x"; } # disk usage analyzer
           { name = "trader-workstation"; } # Interactive Brokers TWS
           { name = "microsoft-remote-desktop"; }
           { name = "pgadmin4"; }
           { name = "obs"; }
           { name = "stats"; }
-          { name = "x2goclient"; }
-          { name = "anki"; }
-          { name = "teamviewer"; }
-          { name = "arc"; } # browser
           { name = "qflipper"; } # flipper zero
           { name = "cirrus"; } # iCloud debugger
           { name = "element"; } # Matrix client
@@ -120,11 +103,7 @@
           { name = "libreoffice"; }
           { name = "libreoffice-language-pack"; }
 
-          { name = "whisky"; } # Games on MacOS
-
           { name = "notunes"; } # Prevent Apple Music from launching
-
-          { name = "bartender"; }
 
           { name = "krita"; } # Image editor that isn't GIMP
 

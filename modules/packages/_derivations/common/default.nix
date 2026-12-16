@@ -27,7 +27,13 @@ in
 
   xantfarm = callPackage ./xantfarm.nix { };
 
-  mdio-tools = callPackage ./mdio-tools.nix { };
+  mdio-tools = pkgs.mdio-tools // {
+    passthru = (pkgs.mdio-tools.passthru or { }) // {
+      mvls = pkgs.mdio-tools.overrideAttrs (old: {
+        meta = old.meta // { mainProgram = "mvls"; };
+      });
+    };
+  };
 
 
   # FIXME: (2024-05-26): derivation changed upstream

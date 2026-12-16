@@ -27,6 +27,30 @@
 
           # Set replacement for iTunes / Apple Music
           "digital.twisted.noTunes" = { "replacement" = "/Applications/Spotify.app"; };
+
+          # Disable Siri and Apple Intelligence / Siri AI user defaults
+          "com.apple.assistant.support" = {
+            "Assistant Enabled" = false;
+            "Siri Data Sharing Opt-In Status" = 2;
+          };
+          "com.apple.Siri" = {
+            "GMSignedUp" = false;
+            "StatusMenuVisible" = false;
+            "VoiceTriggerUserEnabled" = false;
+          };
+          "com.apple.CloudSubscriptionFeatures.optIn" = {
+            "auto_opt_in" = false;
+            "device" = false;
+          };
+          "com.apple.campo" = {
+            "NSStatusItem VisibleCC Item-0" = false;
+          };
+          "com.apple.ncprefs" = {
+            "summarize_previews" = false;
+          };
+          "com.apple.SetupAssistant" = {
+            "DidSeeIntelligence" = true;
+          };
         };
 
         smb = {

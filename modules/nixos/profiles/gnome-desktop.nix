@@ -57,8 +57,6 @@
       blur-my-shell
       topiconsfix # Show tray icons in top bar
       # wallpaper-changer-continued
-
-      toronto-backgrounds
     ]);
 
   services.xserver = {

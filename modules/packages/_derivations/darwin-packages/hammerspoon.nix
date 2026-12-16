@@ -3,18 +3,18 @@ let
   spoonSources = fetchFromGitHub {
     owner = "Hammerspoon";
     repo = "Spoons";
-    rev = "b36b6f6c654b787be11b6acde1f9ec4fcd217669";
-    sha256 = "sha256-ShfiwQluh89aFmqSKL4Q5X9BECm3qP6jreYGIV0Qb/g=";
+    rev = "5c20bcecc380acff5f0f5df7a718c5679aaaf62a";
+    hash = "sha256-LeMsmm/au7GbnETVAUNNABanjU1byXpYbzWG/5nT4sM=";
   };
 in
 stdenv.mkDerivation rec {
   pname = "hammerspoon";
-  version = "0.9.96";
+  version = "1.1.1";
 
   src = fetchzip {
     url =
       "https://github.com/Hammerspoon/hammerspoon/releases/download/${version}/Hammerspoon-${version}.zip";
-    sha256 = "sha256-3euDPI0qJD3Nj7mUAUKDab/ZFQTcRVU68oNmQe+DxKQ=";
+    hash = "sha256-H+SlUyUO8Lzu0CjpwWDNCGF54yxHCszGYJ3DRZePMiA=";
   };
 
   installPhase = ''

@@ -1,6 +1,6 @@
 { ... }:
 {
-  flake.modules.darwin."modules/hammerspoon" = { config, lib, pkgs, ... }:
+  flake.modules.darwin."modules/hammerspoon" = { self', config, lib, pkgs, ... }:
     with lib;
     let
       cfg = config.services.hammerspoon;
@@ -57,13 +57,13 @@
           };
           spoons = mkOption {
             type = types.listOf (types.submodule { options = spoonSubmodule; });
-            default = pkgs.hammerspoon.passthru.spoons;
+            default = self'.packages.hammerspoon.passthru.spoons;
             description = lib.mdDoc ''
               Spoons
             '';
           };
           spoonSources = mkOption {
-            default = pkgs.hammerspoon.passthru.spoons;
+            default = self'.packages.hammerspoon.passthru.spoons;
             type = types.package;
             description = lib.mdDoc ''
               Package containing Hammerspoon spoon sources.
@@ -73,7 +73,7 @@
       };
 
       config = mkIf cfg.enable {
-        environment.systemPackages = [ pkgs.hammerspoon ];
+        environment.systemPackages = [ self'.packages.hammerspoon ];
 
         system.activationScripts.preActivation.text = ''
           mkdir -p ${cfg.configDirectory}
@@ -88,7 +88,7 @@
           hammerspoon-server = lib.mkIf cfg.daemon.enable {
             serviceConfig = {
               ProgramArguments = [
-                "${pkgs.hammerspoon}/Applications/Hammerspoon.app/Contents/MacOS/Hammerspoon"
+                "${self'.packages.hammerspoon}/Applications/Hammerspoon.app/Contents/MacOS/Hammerspoon"
                 "--no-daemon"
                 "--config"
                 cfg.server.configFile
