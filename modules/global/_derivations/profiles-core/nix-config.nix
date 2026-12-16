@@ -1,6 +1,6 @@
 { config, lib, pkgs, ... }:
 let
-  inherit (pkgs.stdenv) isDarwin;
+  inherit (pkgs.stdenv.hostPlatform) isDarwin;
 
   # Extra public binary caches. These are *appended* to the platform default
   # (cache.nixos.org) via extra-substituters rather than replacing it, so the

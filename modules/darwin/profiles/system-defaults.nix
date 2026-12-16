@@ -1,7 +1,7 @@
 { ... }:
 {
   flake.modules.darwin."profiles/system-defaults" = { config, lib, pkgs, ... }:
-    let inherit (pkgs.stdenv) isAarch64;
+    let inherit (pkgs.stdenv.hostPlatform) isAarch64;
     in {
       # Use touchID for authorizing sudo (including inside tmux); only on Apple Silicon
       security.pam.services.sudo_local = {

@@ -2,7 +2,7 @@
 {
   flake.modules.homeManager."profiles/core" = moduleArgs@{ config, lib, pkgs, ... }:
 let
-  inherit (pkgs.stdenv) isAarch64;
+  inherit (pkgs.stdenv.hostPlatform) isAarch64;
 
   inherit (config.home) username;
   inherit (config.lib) dotfiles;
@@ -72,7 +72,7 @@ in
     bat-extras.batwatch # <- Watch for changes in files or command output, and print them with bat.
     bat-extras.prettybat # <- Pretty-print source code and highlight it with bat.
 
-  ] ++ (lib.optionals pkgs.stdenv.isLinux [
+  ] ++ (lib.optionals pkgs.stdenv.hostPlatform.isLinux [
     gsmartcontrol # <- ... even smahter with a GUI
     ncdu # <- dua with more ncurses
     iotop # <- Terminal disk IO monitor
@@ -150,13 +150,13 @@ in
       highlight_threads = 1;
     } // (with config.lib.htop;
       leftMeters ([ (bar "AllCPUs2") (bar "Memory") (bar "Swap") ]
-        ++ lib.optional pkgs.stdenv.isLinux (text "Zram")))
+        ++ lib.optional pkgs.stdenv.hostPlatform.isLinux (text "Zram")))
     // (with config.lib.htop;
       rightMeters ([
         (text "Tasks")
         (text "LoadAverage")
         (text "Uptime")
-      ] ++ lib.optional pkgs.stdenv.isLinux (text "Systemd")));
+      ] ++ lib.optional pkgs.stdenv.hostPlatform.isLinux (text "Systemd")));
   };
 
   home.enableDebugInfo = true;
@@ -197,7 +197,7 @@ in
 
   home.stateVersion = lib.mkDefault "22.05";
 
-  systemd.user.startServices = lib.mkIf pkgs.stdenv.isLinux "sd-switch";
+  systemd.user.startServices = lib.mkIf pkgs.stdenv.hostPlatform.isLinux "sd-switch";
 
   home.sessionPath = [ "$XDG_BIN_HOME" ];
 }

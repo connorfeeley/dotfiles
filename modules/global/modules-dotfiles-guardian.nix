@@ -33,7 +33,7 @@
           ];
           dotfiles.guardian.user = config.users.users.${cfg.username};
         }
-        (lib.mkIf pkgs.stdenv.isLinux {
+        (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
           users.groups."wheel".members = [ cfg.username ];
         })
       ]);

@@ -1,6 +1,6 @@
 { config, lib, pkgs, inputs, ... }:
 let
-  inherit (pkgs.stdenv) isLinux isDarwin;
+  inherit (pkgs.stdenv.hostPlatform) isLinux isDarwin;
 
   inherit (config.lib.dotfiles) fsPath;
   nixPath = [
@@ -49,7 +49,9 @@ in
   programs.zsh = {
     enable = lib.mkDefault true;
     enableCompletion = true;
-    enableBashCompletion = true;
+    enableGlobalCompInit = false;
+    enableBashCompletion = false;
+    promptInit = "";
   };
 
   programs.bash = { completion.enable = true; };

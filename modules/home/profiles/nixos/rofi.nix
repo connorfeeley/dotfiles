@@ -2,7 +2,7 @@
 {
   flake.modules.homeManager."profiles/nixos/rofi" = { config, lib, pkgs, ... }:
 let
-  inherit (pkgs.stdenv) isLinux;
+  inherit (pkgs.stdenv.hostPlatform) isLinux;
 
   # Source: github:spikespaz/dotfiles
   rofi-adi1090x-themes = pkgs.stdenv.mkDerivation rec {

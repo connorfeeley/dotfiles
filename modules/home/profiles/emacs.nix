@@ -58,7 +58,7 @@ let
                   # Enable rounded window with no decoration
                   (fetchpatch {
                     url = "https://raw.githubusercontent.com/d12frosted/homebrew-emacs-plus/${emacsPlusRev}/patches/emacs-31/round-undecorated-frame.patch";
-                    hash = "sha256-yUMKHq2B4xOz0od/9vgET7KUQe7MfMQgAFFdfI7GOA8=";
+                    hash = "sha256-KCMEvJzN1OkwFYoMLpZghvdeoO1Ckcxk3Mo19YAf850=";
                   })
                   # FIXME: broken
                   # Make Emacs aware of OS-level light/dark mode
@@ -245,7 +245,7 @@ lib.mkMerge [
         vimPlugins.parinfer-rust
 
         # :lang latex & :lang org (latex previews)
-        texlive.combined.scheme-medium
+        texliveMedium
         groff
 
         # :lang sh

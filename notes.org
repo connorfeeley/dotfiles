@@ -1,0 +1,4 @@
+* Inbox
+** [2024-06-16 Sun 15:43] Debug gpg-agent
+
+gpg-agent --daemon --debug-level 9 | tee /dev/tty

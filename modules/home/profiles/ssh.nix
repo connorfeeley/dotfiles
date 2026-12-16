@@ -4,7 +4,7 @@
 let
   inherit (self.flake-lib.peers.hosts) cfeeley-laptop;
 
-  inherit (pkgs.stdenv) isDarwin;
+  inherit (pkgs.stdenv.hostPlatform) isDarwin;
 
   gpgAgentForwards = {
     # if isDarwin: forward GPG-agent extra socket (~/.gnupg/S.gpg-agent.extra) to remote

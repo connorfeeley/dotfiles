@@ -1,7 +1,5 @@
 { inputs', pkgs, ... }:
 let
-  inherit (pkgs.stdenv) isLinux;
-
   inherit (pkgs)
     rage agenix ssh-to-age sops
     # sops-pgp-hook
@@ -92,7 +90,7 @@ in
       command =
         let
           rebuild =
-            if pkgs.stdenv.isLinux then "nixos-rebuild" else "darwin-rebuild";
+            if pkgs.stdenv.hostPlatform.isLinux then "nixos-rebuild" else "darwin-rebuild";
         in
         ''
           ${nix}/bin/nix flake show --print-build-logs && \

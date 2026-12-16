@@ -2,7 +2,7 @@
 {
   flake.modules.homeManager."profiles/development/xilinx" = { lib, pkgs, ... }:
 
-lib.mkIf pkgs.stdenv.isLinux {
+lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
   home.packages = with pkgs; [ ];
 
   # FIXME: not portable; workstation machine only

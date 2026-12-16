@@ -3,10 +3,8 @@
   flake.modules.homeManager."profiles/kitty" = { config, lib, pkgs, inputs, ... }:
 let
   inherit (inputs) base16-kitty nix-colors;
-  inherit (pkgs.stdenv.hostPlatform) isDarwin isAarch64;
+  inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux isAarch64;
   inherit (config.lib.dotfiles.features) hasTwm hasPragPro;
-
-  inherit (pkgs.stdenv) isLinux;
 
   socket = "unix:/tmp/kitty-socket";
 
@@ -29,7 +27,7 @@ let
   mkTheme = name: import ./_derivations/colors.nix nix-colors.colorSchemes.${name};
   mkTheme' = name: toKittyConfig (mkTheme name);
   mkThemeBuiltin = name:
-    pkgs.kitty-themes.outPath + "/themes/" + name + ".conf";
+    pkgs.kitty-themes.outPath + "/share/kitty-themes/themes/" + name + ".conf";
 
   mkFontFeatures = name: features:
     "font_features ${name} ${lib.concatStringsSep " " features}";

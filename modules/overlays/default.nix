@@ -75,7 +75,7 @@
     });
 
     kitty =
-      if prev.stdenv.isDarwin
+      if prev.stdenv.hostPlatform.isDarwin
       then (prev.kitty.overrideAttrs (_oldAttrs: {
         doCheck = false;
       }))
@@ -98,10 +98,10 @@
     # old name; alias it back until they're updated.
     buildFHSUserEnvBubblewrap = prev.buildFHSEnvBubblewrap;
   }
-  // lib.optionalAttrs prev.stdenv.isDarwin {
+  // lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
     emacsGitDarwin = inputs.darwin-emacs.packages.${system}.emacs-unstable;
   }
-  // lib.optionalAttrs prev.stdenv.isLinux {
+  // lib.optionalAttrs prev.stdenv.hostPlatform.isLinux {
     inherit (packagesFrom inputs.nix-alien) nix-alien nix-index-update;
     inherit (packagesFrom inputs.nix-autobahn) nix-autobahn;
     inherit (packagesFrom inputs.nixpkgs-update) nixpkgs-update nixpkgs-update-doc;

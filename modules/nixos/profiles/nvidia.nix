@@ -50,7 +50,7 @@ lib.mkIf (!options.virtualisation ? qemu) {
     enable = true;
     extraPackages = with pkgs; [ libva-vdpau-driver ];
 
-    enable32Bit = pkgs.stdenv.isx86_64;
+    enable32Bit = pkgs.stdenv.hostPlatform.isx86_64;
   };
 
   # Work around black screen issue on boot: https://github.com/NixOS/nixpkgs/issues/295218

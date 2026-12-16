@@ -28,8 +28,6 @@
 
       programs.tmux.enableSensible = true;
 
-      programs.nix-index.enable = true;
-
       environment.enableAllTerminfo = false; # FIXME: switch back to 'true' once https://github.com/NixOS/nixpkgs/pull/522784 lands on a stable branch
 
       environment.systemPackages =

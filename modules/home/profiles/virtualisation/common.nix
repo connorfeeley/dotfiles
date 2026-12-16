@@ -9,7 +9,7 @@
 
 {
   home.packages = with pkgs;
-    (lib.optionals pkgs.stdenv.isLinux [ distrobox ]) ++
+    (lib.optionals pkgs.stdenv.hostPlatform.isLinux [ distrobox ]) ++
     [ arion ];
 }
   ;

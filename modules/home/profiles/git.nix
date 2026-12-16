@@ -320,7 +320,7 @@ in
       remote.origin.tagOpt = "--tags";
       ##: }}
     }
-      (lib.mkIf pkgs.stdenv.isDarwin {
+      (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
         # Not supported on NixOS
         core.fsmonitor = true;
         fsmonitor.socketDir = "${config.xdg.cacheHome}/git/fsmonitor";

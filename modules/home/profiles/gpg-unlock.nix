@@ -10,8 +10,6 @@
   flake.modules.homeManager."profiles/gpg-unlock" = { config, lib, pkgs, ... }:
 
 let
-  inherit (pkgs.stdenv) isLinux isDarwin isAarch64;
-
   # Arbitrary file encrypted with my GPG key.
   encryptedFile = pkgs.writeText "encrypted-file.asc" ''
     -----BEGIN PGP MESSAGE-----

@@ -20,7 +20,7 @@ in
   inherit n nb;
 
 }
-// pkgs.lib.optionalAttrs pkgs.stdenv.isLinux {
+// pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
   xsct = callPackage ./xsct.nix { };
 }
 // {

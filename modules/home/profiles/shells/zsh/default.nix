@@ -2,7 +2,7 @@
 {
   flake.modules.homeManager."profiles/shells/zsh" = { config, lib, pkgs, ... }:
 let
-  inherit (pkgs.stdenv) isDarwin;
+  inherit (pkgs.stdenv.hostPlatform) isDarwin;
   inherit (config.lib) dotfiles;
   configDir = dotfiles.userConfigPath + "/zsh";
 
@@ -23,13 +23,20 @@ let
     flushdns = "dscacheutil -flushcache";
   } else { });
 
+  zsh-notify = pkgs.fetchFromGitHub {
+    owner = "marzocchi";
+    repo = "zsh-notify";
+    rev = "9c1dac81a48ec85d742ebf236172b4d92aab2f3f";
+    hash = "sha256-ovmnl+V1B7J/yav0ep4qVqlZOD3Ex8sfrkC92dXPLFI=";
+  };
+
   # Flag to enable zprof
   enableZprof = false;
 in
 {
   imports = [ ../_derivations/common.nix ];
 
-  home.packages = [ pkgs.zsh ];
+  home.packages = [ pkgs.pure-prompt ];
 
   # Must be disabled for emacs-vterm integration to work.
   # Integration is handled manually in zsh.initExtra.
@@ -41,10 +48,23 @@ in
     enable = true;
     dotDir = "${config.xdg.configHome}/zsh";
     enableCompletion = true;
-    # NOTE: conflicts with 'zdharma/fast-syntax-highlighting'
+    completionInit = ''
+      autoload -Uz compinit
+      () {
+        setopt local_options extended_glob
+        local zcompdump="''${ZDOTDIR:-$HOME}/.zcompdump"
+        local -a stale=("$zcompdump"(#qN.mh+24))
+        if [[ ! -f "$zcompdump" ]] || (( $#stale )); then
+          compinit -d "$zcompdump"
+        else
+          compinit -C -d "$zcompdump"
+        fi
+      }
+    '';
     syntaxHighlighting.enable = false;
-    autosuggestion.enable = false;
-    enableVteIntegration = true;
+    fastSyntaxHighlighting.enable = true;
+    autosuggestion.enable = true;
+    enableVteIntegration = !isDarwin;
 
     defaultKeymap = "emacs"; # One of "emacs", "vicmd", "viins"
 
@@ -73,31 +93,31 @@ in
       emacs = "$XDG_CONFIG_HOME/emacs";
     };
 
-    zplug = {
-      enable = true;
-      plugins = [
-        # { name = ""; tags = ""; }
-
-        # WARNING: conflicts with 'programs.zsh.enableSyntaxHighlighting'
-        {
-          name = "zdharma-continuum/fast-syntax-highlighting";
-          tags = [ "defer:2" ];
-        }
-
-        { name = "zsh-users/zsh-autosuggestions"; }
-        { name = "agkozak/zsh-z"; }
-        { name = "marzocchi/zsh-notify"; }
-        { name = "hlissner/zsh-autopair"; }
-        { name = "scriptingosx/mac-zsh-completions"; }
-
-        # Pure prompt
-        { name = "mafredri/zsh-async"; }
-        {
-          name = "sindresorhus/pure";
-          tags = [ "use:pure.zsh" "as:theme" ];
-        }
-      ];
-    };
+    plugins = [
+      {
+        name = "zsh-z";
+        src = pkgs.zsh-z;
+        file = "share/zsh-z/zsh-z.plugin.zsh";
+        functions = [ "share/zsh-z" ];
+      }
+      {
+        name = "zsh-autopair";
+        src = pkgs.zsh-autopair;
+        file = "share/zsh/zsh-autopair/autopair.zsh";
+      }
+    ] ++ lib.optionals isDarwin [
+      {
+        name = "mac-zsh-completions";
+        src = pkgs.fetchFromGitHub {
+          owner = "scriptingosx";
+          repo = "mac-zsh-completions";
+          rev = "303f25c8b30f3c7351a7bcaaf4b6f01818c3f1ad";
+          hash = "sha256-06mEWuZsfTLNKodqHGTxiakZf0MvWsvoSvnt2IW/Nkk=";
+        };
+        file = "mac-zsh-completions.plugin.zsh";
+        functions = [ "completions" ];
+      }
+    ];
 
     # This is the top of $ZDOTDIR/.zshrc
     initContent = lib.mkMerge [
@@ -142,21 +162,20 @@ in
       (
       let
         pure-prompt-config = ''
-          # ### Pure
-          # autoload -U promptinit; promptinit
-          # prompt off
           PURE_PROMPT_SYMBOL="λ"
-          # prompt pure
+          autoload -Uz prompt_pure_setup && prompt_pure_setup
         '';
         zsh-notify-config = ''
-          ### zsh-notify config
-          zstyle ':notify:*' error-title "Command failed (in #{time_elapsed} seconds)"
-          zstyle ':notify:*' success-title "Command finished (in #{time_elapsed} seconds)"
-          zstyle ':notify:*' command-complete-timeout 15
-          zstyle ':notify:*' app-name sh
-          zstyle ':notify:*' expire-time 2500
-          zstyle ':notify:*' blacklist-regex 'find|git'
-          zstyle ':notify:*' enable-on-ssh yes
+          if [[ "$TERM_PROGRAM" == "iTerm.app" || "$TERM_PROGRAM" == "Apple_Terminal" || -n "$ITERM_SESSION_ID" || -n "$TERM_SESSION_ID" ]] || { [[ -n "$DISPLAY" ]] && (( $+commands[xdotool] && $+commands[wmctrl] )); }; then
+            source ${zsh-notify}/notify.plugin.zsh
+            zstyle ':notify:*' error-title "Command failed (in #{time_elapsed} seconds)"
+            zstyle ':notify:*' success-title "Command finished (in #{time_elapsed} seconds)"
+            zstyle ':notify:*' command-complete-timeout 15
+            zstyle ':notify:*' app-name sh
+            zstyle ':notify:*' expire-time 2500
+            zstyle ':notify:*' blacklist-regex 'find|git'
+            zstyle ':notify:*' enable-on-ssh yes
+          fi
         '';
       in
       ''

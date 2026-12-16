@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(nix build *)",
+      "Bash(nix eval *)",
+      "Read(//Users/cfeeley/.config/attic/**)",
+      "Bash(/usr/bin/log show *)",
+      "Read(//Users/cfeeley/.claude/**)",
+      "Bash(nix flake *)",
+      "Bash(nix path-info *)",
+      "Bash(darwin-rebuild --flake ~/.config/dotfiles#MacBook-Pro switch --option substituters 'https://cache.nixos.org https://nix-community.cachix.org https://cfeeley.cachix.org https://cache.nixos.org/ https://riscv64-linux.cachix.org https://cuda-maintainers.cachix.org' --option builders 'ssh-ng://builder@linux-builder aarch64-linux /etc/nix/builder_ed25519 8 16 kvm,benchmark,big-parallel - c3NoLWVkMjU1MTkgQUFBQUMzTnphQzFsWkRJMU5URTVBQUFBSUpCV2N4Yi9CbGFxdDFhdU90RStGOFFVV3JVb3RpQzVxQkorVXVFV2RWQ2Igcm9vdEBuaXhvcwo=' --verbose -vL --show-trace --fallback)",
+      "Bash(darwin-rebuild --flake ~/.config/dotfiles#MacBook-Pro switch --option substituters 'https://cache.nixos.org https://nix-community.cachix.org https://cfeeley.cachix.org https://cache.nixos.org/ https://riscv64-linux.cachix.org https://cuda-maintainers.cachix.org' --option builders 'ssh-ng://builder@linux-builder aarch64-linux /etc/nix/builder_ed25519 8 16 kvm,benchmark,big-parallel - c3NoLWVkMjU1MTkgQUFBQUMzTnphQzFsWkRJMU5URTVBQUFBSUpCV2N4Yi9CbGFxdDFhdU90RStGOFFVV3JVb3RpQzVxQkorVXVFV2RWQ2Igcm9vdEBuaXhvcwo=' --show-trace --fallback)",
+      "Bash(darwin-rebuild --flake ~/.config/dotfiles#MacBook-Pro switch --option substituters 'https://cache.nixos.org https://nix-community.cachix.org https://cfeeley.cachix.org https://cache.nixos.org/ https://riscv64-linux.cachix.org https://cuda-maintainers.cachix.org' --option builders 'ssh-ng://builder@linux-builder aarch64-linux /etc/nix/builder_ed25519 8 16 kvm,benchmark,big-parallel - c3NoLWVkMjU1MTkgQUFBQUMzTnphQzFsWkRJMU5URTVBQUFBSUpCV2N4Yi9CbGFxdDFhdU90RStGOFFVV3JVb3RpQzVxQkorVXVFV2RWQ2Igcm9vdEBuaXhvcwo=' --fallback)",
+      "Bash(darwin-rebuild --flake ~/.config/dotfiles#MacBook-Pro switch --option substituters 'https://cache.nixos.org https://nix-community.cachix.org https://cfeeley.cachix.org https://cache.nixos.org/ https://riscv64-linux.cachix.org https://cuda-maintainers.cachix.org' --option builders 'ssh-ng://builder@linux-builder aarch64-linux /etc/nix/builder_ed25519 8 16 kvm,benchmark,big-parallel - c3NoLWVkMjU1MTkgQUFBQUMzTnphQzFsWkRJMU5URTVBQUFBSUpCV2N4Yi9CbGFxdDFmd2Rxd0VVZFZDYiByb290QG5peG9zCg==' --show-trace --fallback)",
+      "Bash(git ls-remote *)",
+      "Bash(git log *)",
+      "Bash(darwin-rebuild build *)"
+    ]
+  }
+}

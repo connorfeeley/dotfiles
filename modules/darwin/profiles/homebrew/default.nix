@@ -24,11 +24,8 @@
         '';
 
         homebrew.taps = [
-          { name = "FelixKratz/formulae"; }
           { name = "jorgelbg/tap"; } # pinentry-touchid
           { name = "homebrew/services"; } # 'brew services' command
-          { name = "apple/homebrew-apple"; } # game porting toolkit
-          { name = "d12frosted/emacs-plus"; }
           { name = "railwaycat/emacsmacport"; }
           { name = "RayZolo/homebrew-tap"; }
         ];

@@ -45,7 +45,7 @@ in
       # that's not a problem since we're only using darwin systems as a single
       # admin user. although the username may vary across systems, each "primary
       # user" will still be in the `admin` group.
-      secretsGroup = if pkgs.stdenv.isLinux then "secrets" else "admin";
+      secretsGroup = if pkgs.stdenv.hostPlatform.isLinux then "secrets" else "admin";
       secretsDir = let d = ../../../secrets; in assert builtins.pathExists d; toString d;
       mkAgeSecret = name: {
         "${name}" = {
@@ -63,20 +63,20 @@ in
       # certainty whether NVIDIA drives are in use. This may be the case, for
       # example, on generic Linux with a standalone home-manager.
       hasNvidia =
-        if pkgs.stdenv.isLinux then
+        if pkgs.stdenv.hostPlatform.isLinux then
           (config.hardware.nvidia.package != null)
         else
           false;
 
       # Whether a tiling window manager is enabled system-wide.
       hasTwm = (config.services.yabai.enable or false)
-        || (pkgs.stdenv.isLinux && (config.programs.sway.enable or false));
+        || (pkgs.stdenv.hostPlatform.isLinux && (config.programs.sway.enable or false));
 
       # Whether the system has any features indicating a Wayland session.
       # NixOS 26.05 dropped gdm.wayland (GDM is wayland-only with GNOME 50),
       # so any enabled GDM implies Wayland.
       hasWayland = (config.services.displayManager.gdm.enable or false)
-        || (pkgs.stdenv.isLinux && (config.programs.sway.enable or false));
+        || (pkgs.stdenv.hostPlatform.isLinux && (config.programs.sway.enable or false));
 
       isVm = options ? virtualisation.qemu;
       notVm = !(options ? virtualisation.qemu);

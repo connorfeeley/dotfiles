@@ -41,7 +41,7 @@
     # dotfiles-push
     # dotfiles-rebuild
     # dotfiles-doom
-  ] ++ (lib.optionals (pkgs.stdenv.isLinux) [
+  ] ++ (lib.optionals (pkgs.stdenv.hostPlatform.isLinux) [
     handbrake # <- Video transcoder
     mmdoc # <- Markdown documentation generator
   ]);

@@ -39,7 +39,7 @@
       pdfcrack
       rarcrack
       # fcrackzip
-    ] ++ (lib.optionals pkgs.stdenv.isLinux [
+    ] ++ (lib.optionals pkgs.stdenv.hostPlatform.isLinux [
       ## === Hardware ===
       qFlipper
 
@@ -73,7 +73,7 @@
       john
       hashcat
       hashcat-utils
-    ]) ++ (lib.optionals (!pkgs.stdenv.isLinux && !pkgs.stdenv.isAarch64) [
+    ]) ++ (lib.optionals (!pkgs.stdenv.hostPlatform.isLinux && !pkgs.stdenv.hostPlatform.isAarch64) [
       ## === Reverse Engineering ===
       cutter
       ## === Information Gathering === (see: https://github.com/fabaff/nix-security-box/blob/main/information-gathering.nix)

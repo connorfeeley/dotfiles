@@ -8,7 +8,7 @@
   flake.modules.homeManager."profiles/desktop/vnc" = { config, lib, pkgs, ... }:
 
 let
-  inherit (pkgs.stdenv) isLinux;
+  inherit (pkgs.stdenv.hostPlatform) isLinux;
   inherit (config.home) homeDirectory;
 in
 lib.mkIf isLinux {

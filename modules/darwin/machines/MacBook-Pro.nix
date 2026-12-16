@@ -113,11 +113,6 @@
       # Tailscale (open-source, CLI-only)
       # services.tailscale.enable = true;
 
-      programs.direnv = {
-        enable = true;
-        nix-direnv.enable = true;
-      };
-
       programs.amphetamine = {
         enable = true;
         withEnhancer = true;

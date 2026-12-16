@@ -6,6 +6,7 @@
   ];
   programs.nushell = {
     enable = true;
+    loadSessionVariables = true;
     configFile.text = ''
       $env.config = {
         rm: { always_trash: true }

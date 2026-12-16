@@ -7,7 +7,7 @@
 {
   flake.modules.homeManager."profiles/jetbrains" = { config, lib, pkgs, ... }: {
   home.packages =
-    lib.mkIf (with pkgs.stdenv; (isLinux && isx86_64) || (isDarwin))
+    lib.mkIf (with pkgs.stdenv.hostPlatform; (isLinux && isx86_64) || (isDarwin))
       (with pkgs.jetbrains; [
         clion
         datagrip

@@ -2,7 +2,7 @@
 {
   flake.modules.homeManager."modules/iterm2" = { config, lib, pkgs, ... }:
 let
-  inherit (pkgs.stdenv) isDarwin;
+  inherit (pkgs.stdenv.hostPlatform) isDarwin;
   inherit (lib) types mkIf mkEnableOption mkOption;
 
   shellInit = shell:

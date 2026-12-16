@@ -4,7 +4,7 @@
 let
   toTOML = (pkgs.formats.toml { }).generate;
 
-  inherit (pkgs.stdenv) isLinux isAarch64;
+  inherit (pkgs.stdenv.hostPlatform) isLinux isAarch64;
 in
 {
   development.nix.enable = true;

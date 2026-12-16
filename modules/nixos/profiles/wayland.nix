@@ -5,10 +5,7 @@
 
 { ... }:
 {
-  flake.modules.nixos."profiles/wayland" = { config, lib, pkgs, ... }:
-
-let inherit (pkgs.stdenv) isLinux isDarwin isAarch64;
-in {
+  flake.modules.nixos."profiles/wayland" = { config, lib, pkgs, ... }: {
 
 }
   ;

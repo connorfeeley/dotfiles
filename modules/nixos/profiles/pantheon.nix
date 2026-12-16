@@ -1,8 +1,6 @@
 { ... }:
 {
-  flake.modules.nixos."profiles/pantheon" = { config, lib, pkgs, ... }:
-let inherit (pkgs.stdenv) isLinux;
-in {
+  flake.modules.nixos."profiles/pantheon" = { config, lib, pkgs, ... }: {
   services.pantheon = {
     apps.enable = true;
     contractor.enable = true;

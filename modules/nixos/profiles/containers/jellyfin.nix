@@ -5,10 +5,7 @@
 
 { ... }:
 {
-  flake.modules.nixos."profiles/containers/jellyfin" = { config, lib, pkgs, ... }:
-
-let inherit (pkgs.stdenv) isLinux isDarwin isAarch64;
-in {
+  flake.modules.nixos."profiles/containers/jellyfin" = { config, lib, pkgs, ... }: {
   containers.jellyfin = {
     autoStart = true;
     privateNetwork = true;
