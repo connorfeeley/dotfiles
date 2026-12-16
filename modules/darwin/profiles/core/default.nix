@@ -100,6 +100,18 @@
         man.enable = true;
       };
 
+      system.activationScripts.extraActivation.text = ''
+        if [[ -d /nix ]]; then
+          if [[ -e /nix/.fseventsd/no_log || ! -f /nix/.fseventsd/ignore ]]; then
+            echo >&2 "Configuring /nix/.fseventsd/ignore (reboot required for fseventsd to take effect)..."
+            mkdir -p /nix/.fseventsd
+            # fseventsd checks no_log before ignore and skips ignore if no_log exists.
+            rm -f /nix/.fseventsd/no_log
+            touch /nix/.fseventsd/ignore
+          fi
+        fi
+      '';
+
       # Used for backwards compatibility, please read the changelog before changing.
       # https://daiderd.com/nix-darwin/manual/index.html#opt-system.stateVersion
       # $ darwin-rebuild changelog
