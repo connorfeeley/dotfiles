@@ -21,9 +21,14 @@
 
 
 function kitty::theme_change() {
-  # FIXME: provide a default so we don't end up with an invalid color scheme
+  local theme="${1:-${BASE16_THEME_DARK:-black-metal-khold}}"
+  local theme_file="${XDG_CONFIG_HOME}/kitty/base16-kitty/colors/base16-${theme}-256.conf"
+  if [[ ! -f "${theme_file}" ]]; then
+    msg::error "Kitty color scheme not found: ${theme_file}"
+    return 1
+  fi
   ln -sfv \
-    "${XDG_CONFIG_HOME}/kitty/base16-kitty/colors/base16-${1}-256.conf" \
+    "${theme_file}" \
     "${XDG_CONFIG_HOME}/kitty/theme.conf"
   kitty @ --to unix:/tmp/kitty-socket \
     set-colors -a -c "${XDG_CONFIG_HOME}/kitty/theme.conf"

@@ -1,16 +1,8 @@
 { ... }:
 {
-  flake.modules.nixos."profiles/nvidia" = { config, options, lib, pkgs, inputs', ... }:
+  flake.modules.nixos."profiles/nvidia" = { config, options, lib, pkgs, ... }:
 let
   inherit (config.boot.kernelPackages) nvidiaPackages;
-
-  inherit (inputs'.nvidia-patch.packages) nvidia-patch;
-
-  nvPackage = (nvidia-patch.override {
-    nvidia_x11 = nvidiaPackages.stable; # FIXME: only using vulkan_beta since it satisfies nvidia_x11 being < v430
-  }).overrideAttrs (old: {
-    meta.broken = false;
-  });
 
   xorgPackages = with pkgs.xorg; [ xhost xauth xinit xeyes ];
 in

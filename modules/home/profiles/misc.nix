@@ -7,7 +7,6 @@
     ## === Uncategorized Packages ===
     speedtest-cli
     asciiquarium
-    # webtorrent-cli # FIXME: broken
     inputs'.nix-search-cli.packages.nix-search
     doggo
 
@@ -16,8 +15,7 @@
     # xsv # <- removed from nixpkgs 26.05 (unmaintained); consider 'qsv' as replacement
     python3Packages.yq # <- jq wrapper for YAML/XML/TOML documents
     htmlq # <- Like jq, but for HTML
-    # FIXME(2024-05-26): broken
-    # csvkit # <- CSV file processing utilities
+    csvkit
     pdftk # <- PDF toolkit
     # inputs'.nurpkgs.packages.pdftocgen # <- PDF table of contents generator
 

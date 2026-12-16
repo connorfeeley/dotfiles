@@ -36,9 +36,6 @@ in
   };
 
 
-  # FIXME: (2024-05-26): derivation changed upstream
-  # nomos-rebuild = callPackage ./flake-scripts/nomos-rebuild.nix { };
-
   nixos-rebuild-remote =
     callPackage ./flake-scripts/nixos-rebuild-remote.nix {
       name = "nixos-rebuild-remote";

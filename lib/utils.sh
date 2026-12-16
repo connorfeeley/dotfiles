@@ -456,8 +456,6 @@ function msg::warning() {
 #========================================
 # Print a red error message to STDERR.
 #
-# TODO: Should only output ANSI color sequences if output to a terminal.
-#
 # Usage:
 #   msg::error <message>
 # Parameters:
@@ -616,10 +614,14 @@ function msg::in_yellow {
 function msg::in_color {
   local message="$1"
   local color="$2"
-  printf "%b" \
-    "$(tput setaf "${color}" 2>/dev/null)" \
-    "${message}" \
-    "$(tput sgr0 2>/dev/null)"
+  if [[ -t 1 ]]; then
+    printf "%b" \
+      "$(tput setaf "${color}" 2>/dev/null)" \
+      "${message}" \
+      "$(tput sgr0 2>/dev/null)"
+  else
+    printf "%b" "${message}"
+  fi
 }
 
 #========================================
@@ -925,8 +927,6 @@ function fs::ensure_dirs() {
 #
 # https://github.com/dylanaraps/pure-bash-bible#get-the-base-name-of-a-file-path
 #
-# FIXME: `guard::` functions are only available in bootstrap script!
-#
 # Usage: fs::get_owner_name <path>
 #
 # Arguments:
@@ -940,7 +940,7 @@ function fs::ensure_dirs() {
 function fs::get_owner_name {
   local t="$1"
   [[ ! -e $t ]] && return 1
-  if guard::macos; then
+  if [[ "$(uname -s)" == "Darwin" ]]; then
     if shell::has gstat; then
       gstat -c '%U' "$t"
     else

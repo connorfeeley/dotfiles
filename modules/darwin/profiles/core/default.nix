@@ -28,7 +28,7 @@
 
       programs.tmux.enableSensible = true;
 
-      environment.enableAllTerminfo = false; # FIXME: switch back to 'true' once https://github.com/NixOS/nixpkgs/pull/522784 lands on a stable branch
+      environment.enableAllTerminfo = true;
 
       environment.systemPackages =
         let apple_complete = (lib.lowPrio pkgs.darwinPackages.apple_complete);

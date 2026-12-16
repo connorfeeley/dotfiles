@@ -30,12 +30,6 @@ in
 
   environment.enableAllTerminfo = true;
 
-  environment.shellAliases = {
-    # Fix `nixos-option` for flake compatibility
-    # FIXME: it's broken
-    # nixos-option = "nixos-option -I nixpkgs=${self}/lib/compat";
-  };
-
   environment.systemPackages = with pkgs; [
     dnsutils
     dosfstools

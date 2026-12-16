@@ -48,8 +48,7 @@
 
     theme.proton = {
       "userChrome.icon.panel_full" = true; # Original, Proton
-      # TODO: typo?
-      "userChrome.tab.dynamic_separtor" = true; # Original, Proton
+      "userChrome.tab.dynamic_separator" = true;
       "userChrome.tab.newtab_button_proton" = true; # Proton
     };
 

@@ -89,17 +89,19 @@ in
   programs.mbsync.enable = true;
   programs.mu.enable = isLinux;
   programs.msmtp.enable = true;
-  services.mbsync = lib.mkIf isLinux {
-    enable = false;
-    frequency = "*:0/5"; # 5 minutes
-    postExec = "${pkgs.mu}/bin/mu index";
-  };
-  # FIXME(darwin): doesn't work well.
-  services.mbsync-darwin = lib.mkIf isDarwin {
-    enable = true;
-    startInterval = 300; # 5 minutes
-    # TODO: might need to be told about password store dir
-    postExec = "${pkgs.mu}/bin/mu index";
+  services = {
+    mbsync = lib.mkIf isLinux {
+      enable = false;
+      frequency = "*:0/5";
+      postExec = "${pkgs.mu}/bin/mu index";
+    };
+  } // lib.optionalAttrs isDarwin {
+    # FIXME(darwin): doesn't work well.
+    mbsync-darwin = {
+      enable = true;
+      startInterval = 300;
+      postExec = "${pkgs.mu}/bin/mu index";
+    };
   };
 
   accounts.email = {

@@ -1,17 +1,11 @@
 { ... }:
 {
-  flake.modules.homeManager."profiles/yubikey" = { lib, pkgs, ... }:
-let
-  inherit (pkgs.stdenv) hostPlatform;
-in
+  flake.modules.homeManager."profiles/yubikey" = { pkgs, ... }:
 {
-  # FIXME: fails on aarch64-darwin
-  # https://github.com/NixOS/nixpkgs/issues/175875
-  # https://github.com/pyca/pyopenssl/issues/873
-  home.packages = lib.mkIf (hostPlatform.system != "aarch64-darwin") (with pkgs; [
+  home.packages = with pkgs; [
     yubikey-manager
     yubikey-personalization
-  ]);
+  ];
 
   programs.gpg.scdaemonSettings = {
     disable-ccid = true;

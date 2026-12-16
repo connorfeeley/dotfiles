@@ -52,7 +52,6 @@ in
 {
   home.sessionVariables = {
     # KITTY_CONFIG_DIRECTORY = "${config.xdg.configHome}/kitty";
-    # FIXME: necessary?
     KITTY_SOCKET = socket;
   };
 

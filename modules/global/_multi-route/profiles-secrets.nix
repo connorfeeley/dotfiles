@@ -1,6 +1,6 @@
-{ lib, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-  # FIXME: had 'config.dotfiles.guardian.username' in place of cfeeley,
-  # but that was causing eval errors when building 'workstation-iso'.
-  users.groups.secrets.members = [ "root" "cfeeley" ];
+  users.groups.secrets.members =
+    [ "root" ]
+    ++ lib.optional (config.dotfiles.guardian.enable or false) config.dotfiles.guardian.username;
 }
