@@ -7,7 +7,6 @@
 {
   flake.modules.homeManager."profiles/ledger" = { pkgs, ... }: {
   home.packages = with pkgs; [
-    ledger-autosync
     tmuxinator
     hledger-ui
     hledger-utils

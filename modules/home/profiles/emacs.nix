@@ -39,7 +39,7 @@ let
         #     ];
         #   })
         #: isLinux: emacs 30 (w/ native comp)
-          (pkgs.emacs30.override {
+          (pkgs.emacs.override {
             withGTK3 = true;
             withPgtk = false; # Doesn't play nice with X11 - just use GTK3 instead
             withXwidgets = !pkgs.webkitgtk_4_1.meta.broken;
@@ -51,19 +51,14 @@ let
               buildInputs = old.buildInputs ++ [ pkgs.dbus ];
               patches =
                 let
-                  emacsPlusRev = "245b6edf56fe48f3a431b7f01b3bbcc121a50f34";
+                  emacsPlusRev = "9a56c32db56b8c4021ae619666e9674bd46c0d9e";
                 in
                 (old.patches or [ ])
                 ++ [
-                  # Fix OS window role (needed for window managers like yabai)
-                  (fetchpatch {
-                    url = "https://raw.githubusercontent.com/d12frosted/homebrew-emacs-plus/${emacsPlusRev}/patches/emacs-28/fix-window-role.patch";
-                    hash = "sha256-+z/KfsBm1lvZTZNiMbxzXQGRTjkCFO4QPlEK35upjsE=";
-                  })
                   # Enable rounded window with no decoration
                   (fetchpatch {
-                    url = "https://raw.githubusercontent.com/d12frosted/homebrew-emacs-plus/${emacsPlusRev}/patches/emacs-30/round-undecorated-frame.patch";
-                    hash = "sha256-uYIxNTyfbprx5mCqMNFVrBcLeo+8e21qmBE3lpcnd+4=";
+                    url = "https://raw.githubusercontent.com/d12frosted/homebrew-emacs-plus/${emacsPlusRev}/patches/emacs-31/round-undecorated-frame.patch";
+                    hash = "sha256-yUMKHq2B4xOz0od/9vgET7KUQe7MfMQgAFFdfI7GOA8=";
                   })
                   # FIXME: broken
                   # Make Emacs aware of OS-level light/dark mode
@@ -75,7 +70,7 @@ let
 
             })
         else
-          (pkgs.emacs30.override {
+          (pkgs.emacs.override {
             inherit (pkgs)
               # For withGTK3:
               gtk3-x11 gsettings-desktop-schemas
@@ -242,7 +237,7 @@ lib.mkMerge [
         plantuml
 
         # :lang lua
-        luaPackages.lua-lsp
+        lua-language-server
 
         #: parinfer
         parinfer-rust
@@ -285,7 +280,7 @@ lib.mkMerge [
         ##: === writing ===
 
         # :checkers spell
-        (aspellWithDicts (ds: with ds; [ en en-computers en-science ]))
+        (aspellWithDicts (ds: with ds; [ en ]))
         (hunspell.withDicts (ds: [ ds.en_CA-large ]))
         languagetool
 
@@ -381,8 +376,6 @@ lib.mkMerge [
     xdg.configFile."aspell/aspell.conf" = {
       text = ''
         master en_US
-        extra-dicts en-computers.rws
-        add-extra-dicts en_US-science.rws
       '';
       executable = false;
     };

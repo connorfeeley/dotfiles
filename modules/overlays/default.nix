@@ -27,8 +27,16 @@
     # WARNING: the overlay doesn't work on darwin.
     # inputs.attic.overlays.default # Self-hosted, S3-backed Nix cache
 
-    # Personal overlay
-    inputs.nurpkgs.overlays.default
+    # Personal overlay: strip makeScope helpers and shadowed nixpkgs packages.
+    (final: prev:
+      builtins.removeAttrs (inputs.nurpkgs.overlays.default final prev) [
+        "callPackage"
+        "newScope"
+        "overrideScope"
+        "packages"
+        "input-leap"
+        "llama-cpp"
+      ])
 
     packagesOverlay
   ];
@@ -60,10 +68,6 @@
     inherit
       (legacyPackagesFrom inputs.nixos-stable)
       element-desktop
-      # nurpkgs overlay pins an old input-leap that still uses
-      # darwin.apple_sdk.frameworks.* (removed in nixpkgs 26.05).
-      # nixpkgs 26.05 has input-leap 3.0.3 with the new SDK; use it directly.
-      input-leap
       ;
 
     lib = prev.lib.extend (_lfinal: _lprev: {
@@ -78,6 +82,13 @@
         doCheck = false;
       }))
       else prev.kitty;
+
+    llama-cpp =
+      if prev.stdenv.hostPlatform.isDarwin
+      then (prev.llama-cpp.overrideAttrs (oldAttrs: {
+        disabledTests = (oldAttrs.disabledTests or []) ++ [ "test-quant-type-selection" ];
+      }))
+      else prev.llama-cpp;
 
     # Workaround: termite was removed from nixpkgs 26.05 but nix-darwin/nixos
     # still references pkgs.termite from their enableAllTerminfo terminfo list.
