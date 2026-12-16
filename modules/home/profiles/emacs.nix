@@ -114,15 +114,6 @@ let
 
   e-wrapper = pkgs.writeShellScriptBin "e" (builtins.readFile (config.lib.dotfiles.srcPath + "/config/emacs/e"));
 
-  doom-corfu = pkgs.fetchgit {
-    url = "https://git.sr.ht/~gagbo/doom-config";
-    rev = "bd03bcb6a84d913acf3d4590b7ec5120b335be1e";
-    sha256 = "sha256-5j4zz4OnS+kewmJ9QRTuE2qkQCSL3Q9NbVLIu8FUiLI=";
-
-    fetchSubmodules = false;
-    sparseCheckout = [ "modules/completion/corfu" ];
-  };
-
   inherit (pkgs) llvmPackages;
   inherit (llvmPackages) clang-tools;
 in
@@ -148,8 +139,6 @@ lib.mkMerge [
     };
 
     home.sessionPath = [ "${configHome}/emacs/bin" ];
-
-    xdg.configFile."doom/modules/completion/corfu".source = "${doom-corfu}/modules/completion/corfu";
 
     # Install Doom imperatively to make use of its CLI.
     # While <github:nix-community/nix-doom-emacs> exists, it is not recommended
@@ -268,7 +257,8 @@ lib.mkMerge [
         python3
 
         # Fonts
-        emacs-all-the-icons-fonts
+        nerd-fonts.symbols-only
+        symbola
 
         # FIXME: sqlite binary unusable in org-roam and forge even after supplying
         # them... so we let these packages compile the binary...
@@ -287,7 +277,7 @@ lib.mkMerge [
         # :tools lookup
         # wordnet
 
-        # :tools copilot
+        # JS / LSP tooling
         nodejs
 
         ##: === lang/lsp ===

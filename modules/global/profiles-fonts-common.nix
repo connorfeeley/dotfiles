@@ -9,8 +9,7 @@
         fonts.packages = (with pkgs; [
           b612
           barlow
-          emacs-all-the-icons-fonts
-          # symbola
+          symbola
           fira
           ibm-plex
           inter

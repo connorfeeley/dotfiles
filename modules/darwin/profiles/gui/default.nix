@@ -4,12 +4,16 @@
 
 { ... }:
 {
-  flake.modules.darwin."profiles/gui" = { self', pkgs, ... }:
+  flake.modules.darwin."profiles/gui" = { config, self', pkgs, ... }:
     {
       imports = [ ./_derivations/hammerspoon.nix ./_derivations/yabai.nix ./_derivations/xquartz.nix ./_derivations/safari.nix ./_derivations/orion.nix ];
 
       options = { };
       config = {
+        environment.variables.FONTCONFIG_FILE = "${pkgs.makeFontsConf {
+          fontDirectories = [ "/Library/Fonts" "/System/Library/Fonts" ] ++ config.fonts.packages;
+        }}";
+
         environment.systemPackages = with pkgs; [
           gtk-mac-integration
           fontconfig # <- appease 'doom doctor'
